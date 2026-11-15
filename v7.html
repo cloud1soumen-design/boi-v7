@@ -1915,8 +1915,8 @@ function showPromptBox(t){
 $('#gcopy').onclick=async()=>{if(!lastPrompt){toast('এখনো কোনো প্রম্পট বানানো হয়নি');return}const ok=await copyText(lastPrompt);toast(ok?'✅ প্রম্পট (ইংরেজি অংশসহ) কপি হয়েছে':'কপি হয়নি');if(!ok)showPromptBox(lastPrompt)};
 function chatLinks(prompt){
  const link=ls.get('gcl')||'',enc=encodeURIComponent(prompt),base=link||'https://chatgpt.com/';
- const web=(!link&&enc.length<=7000)?'https://chatgpt.com/?q='+enc:base;
- const app=(!link&&enc.length<=3500)?'https://chatgpt.com/?q='+enc:base;
+ const lg=ls.get('glong')!=='0';const web=(!link&&enc.length<=7000)?'https://chatgpt.com/?q='+enc:(!link&&lg&&enc.length<=30000)?'https://chatgpt.com/#?q='+enc:base;
+ const app=(!link&&enc.length<=3500)?'https://chatgpt.com/?q='+enc:(!link&&lg&&enc.length<=30000)?'https://chatgpt.com/#?q='+enc:base;
  const it=u=>'intent://'+u.replace(/^https:\/\//,'')+'#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url='+encodeURIComponent(base)+';end';
  return {web,app:it(app),preWeb:web!==base,preApp:app!==base};
 }
@@ -2118,6 +2118,14 @@ $('#gx').onclick=()=>{gptJob=null;gbar(false)};
 const clipAuto=()=>{if(document.visibilityState==='visible'&&gptJob){tryClip(true);setTimeout(()=>{if(gptJob)tryClip(true)},900)}};
 document.addEventListener('visibilitychange',clipAuto);
 addEventListener('focus',()=>{if(gptJob)tryClip(true)});
+// v7: পপ-আপ/স্প্লিট-স্ক্রিনে ChatGPT পাশে খোলা থাকলে অ্যাপে একটা ট্যাপেই উত্তর অটো-পেস্ট (ব্যাক চাপা লাগে না)
+let clipTapAt=0;
+document.addEventListener('pointerdown',async()=>{
+ if(!gptJob||Date.now()-clipTapAt<1500)return;clipTapAt=Date.now();
+ let t='';try{t=await navigator.clipboard.readText()}catch(e){return}
+ if(!t||t===lastPrompt)return;
+ applyGpt(t,true);
+},true);
 function showPromptEdit(txt,go){
  sheet.style.display='flex';
  out.innerHTML='<b>✏️ ChatGPT-তে যাওয়া প্রম্পট</b><div style="font-size:13px;color:var(--mut);margin:4px 0">দরকার মতো বদলে নিন, তারপর কপি করে ChatGPT খুলুন। অনুচ্ছেদগুলো এই লেখার ভেতরেই আছে, ওগুলো না মুছে শুধু নির্দেশ বদলান।</div><textarea class="gi" id="gpe" rows="14"></textarea><div style="margin-top:8px"><button class="p" id="gpok">✅ কপি করে ChatGPT খুলুন</button> <button id="gpno">বাতিল</button></div>';
@@ -2377,7 +2385,7 @@ $('#bGl').onclick=()=>{
  +'<input class="gi" id="gcl" placeholder="নিজের ChatGPT চ্যাট লিংক (ঐচ্ছিক, খালি রাখলে নতুন চ্যাট)">'
  +'<select class="gi" id="gscope"><option value="page">ChatGPT-তে পাঠাবে: পুরো পাতা (ছোট ছোট অংশে)</option><option value="hard">ChatGPT-তে পাঠাবে: শুধু কঠিন অংশ</option></select>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="gsh"> ChatGPT-তে সংক্ষিপ্ত প্রম্পট পাঠান (শুধু ইংরেজি অংশ + অনুবাদের অনুরোধ। নিজের নির্দেশনা ChatGPT-র Custom Instructions-এ একবার বসিয়ে রাখুন। ডিফল্ট চালু)</label>'
- +'<input class="gi" id="custs" placeholder="ChatGPT-র জন্য ছোট নির্দেশনা (ইংরেজিতে, প্রম্পটের সঙ্গে যাবে)"><label style="display:block;margin:6px 0"><input type="checkbox" id="gall"> 📄 ChatGPT-তে একবারে পুরো পাতা পাঠান (অংশ-অংশ না করে; লম্বা পাতায় প্রম্পট বড় হবে)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gplain"> ChatGPT-তে অনুচ্ছেদ-নম্বর ছাড়া, বইয়ের মতো সাধারণ অনুচ্ছেদ পাঠান (ChatGPT একই ক্রমে ফাঁকা লাইন দিয়ে অনুচ্ছেদ ফেরত দেবে। ডিফল্ট চালু)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gedit"> ChatGPT-তে পাঠানোর আগে প্রতিবার প্রম্পট দেখে সম্পাদনা করব</label><div style="margin-top:6px"><b>✏️ ChatGPT প্রম্পট টেমপ্লেট</b> (খালি থাকলে ডিফল্ট চলবে)</div><textarea class="gi" id="gtpl" rows="9" placeholder="খালি = ডিফল্ট প্রম্পট। নিচের বোতাম চেপে ডিফল্ট লেখাটা এনে বদলাতে পারেন।"></textarea><button id="gtplf">📝 ডিফল্ট প্রম্পট এখানে আনুন</button> <button id="gtplr">↩ ডিফল্টে ফেরান</button><div style="font-size:12px;color:var(--mut);margin:4px 0">বসানো যায় এমন চিহ্ন: {{COUNT}} অনুচ্ছেদ-সংখ্যা, {{STYLE}} বাংলার ধরন, {{SUBJECT}} বইয়ের বিষয়, {{INSTRUCTIONS}} ছোট নির্দেশনা, {{TECHNICAL}} পরিভাষার নিয়ম, {{GLOSSARY}} শব্দকোষের শব্দ, {{PROFILEASK}} প্রোফাইল চাওয়া, {{PARAGRAPHS}} অনুচ্ছেদগুলো। {{PARAGRAPHS}} না থাকলে অনুচ্ছেদ শেষে জুড়ে যায়। এই টেমপ্লেট শুধু নম্বর-ছাড়া পদ্ধতিতে কাজ করে।</div>'
+ +'<input class="gi" id="custs" placeholder="ChatGPT-র জন্য ছোট নির্দেশনা (ইংরেজিতে, প্রম্পটের সঙ্গে যাবে)"><label style="display:block;margin:6px 0"><input type="checkbox" id="glong"> ⚡ লম্বা প্রম্পটও ChatGPT খুলতেই বসিয়ে দাও (পেস্ট লাগবে না; না কাজ করলে টিক তুলে দিন, আগের মতো পেস্ট করতে হবে)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gall"> 📄 ChatGPT-তে একবারে পুরো পাতা পাঠান (অংশ-অংশ না করে; লম্বা পাতায় প্রম্পট বড় হবে)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gplain"> ChatGPT-তে অনুচ্ছেদ-নম্বর ছাড়া, বইয়ের মতো সাধারণ অনুচ্ছেদ পাঠান (ChatGPT একই ক্রমে ফাঁকা লাইন দিয়ে অনুচ্ছেদ ফেরত দেবে। ডিফল্ট চালু)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gedit"> ChatGPT-তে পাঠানোর আগে প্রতিবার প্রম্পট দেখে সম্পাদনা করব</label><div style="margin-top:6px"><b>✏️ ChatGPT প্রম্পট টেমপ্লেট</b> (খালি থাকলে ডিফল্ট চলবে)</div><textarea class="gi" id="gtpl" rows="9" placeholder="খালি = ডিফল্ট প্রম্পট। নিচের বোতাম চেপে ডিফল্ট লেখাটা এনে বদলাতে পারেন।"></textarea><button id="gtplf">📝 ডিফল্ট প্রম্পট এখানে আনুন</button> <button id="gtplr">↩ ডিফল্টে ফেরান</button><div style="font-size:12px;color:var(--mut);margin:4px 0">বসানো যায় এমন চিহ্ন: {{COUNT}} অনুচ্ছেদ-সংখ্যা, {{STYLE}} বাংলার ধরন, {{SUBJECT}} বইয়ের বিষয়, {{INSTRUCTIONS}} ছোট নির্দেশনা, {{TECHNICAL}} পরিভাষার নিয়ম, {{GLOSSARY}} শব্দকোষের শব্দ, {{PROFILEASK}} প্রোফাইল চাওয়া, {{PARAGRAPHS}} অনুচ্ছেদগুলো। {{PARAGRAPHS}} না থাকলে অনুচ্ছেদ শেষে জুড়ে যায়। এই টেমপ্লেট শুধু নম্বর-ছাড়া পদ্ধতিতে কাজ করে।</div>'
  +'<div id="bp" style="margin:6px 0;font-size:15px;color:var(--mut)"></div>'
  +'<button class="p" id="gs">সেভ করুন</button> <button id="gc">বন্ধ করুন</button> <button id="gtest">🔌 Gemini পরীক্ষা</button> <button id="gpst">📥 ChatGPT-র উত্তর পেস্ট করুন</button> <button id="wzgo">🧭 সেটআপ গাইড</button> <button id="inst">📲 ইনস্টল পরীক্ষা</button> <button id="bpr">প্রোফাইল রিসেট</button> <button id="bpi">📥 AI-র শেখা টার্ম শব্দকোষে নিন</button> <button id="vbump">🔄 সব AI অনুবাদ নতুন করে</button> <button id="pgre">🔄 শুধু এই পাতা আবার</button><div id="gres" style="margin-top:6px"></div>';
  $('#gt').value=gl.map(g=>g.bn?g.en+' = '+g.bn:g.en).join('\n');
@@ -2442,7 +2450,7 @@ $('#bGl').onclick=()=>{
  $('#bpr').onclick=()=>{bookCtx={profile:'',terms:{}};glRe=null;if(key)kvSet('bc:'+key,bookCtx);bpShow();toast('প্রোফাইল রিসেট হয়েছে')};
  $('#glu').value=glu;$('#glauto2').checked=glAuto2;$('#glrev').checked=glRev;if($('#simp')){$('#simp').checked=SIMPLEBN;$('#simp').onchange=e=>{SIMPLEBN=e.target.checked;ls.set('simple',SIMPLEBN?'1':'0');toast(SIMPLEBN?'🪶 সহজ বাংলা চালু (নতুন অনুবাদ থেকে)':'🪶 সহজ বাংলা বন্ধ',3000)}}if($('#gplain')){
  $('#gplain').checked=ls.get('gplain')!=='0';$('#gplain').onchange=e=>ls.set('gplain',e.target.checked?'1':'0');
- $('#gall').checked=ls.get('gall')==='1';$('#gall').onchange=e=>ls.set('gall',e.target.checked?'1':'0');
+ $('#glong').checked=ls.get('glong')!=='0';$('#glong').onchange=e=>ls.set('glong',e.target.checked?'1':'0');$('#gall').checked=ls.get('gall')==='1';$('#gall').onchange=e=>ls.set('gall',e.target.checked?'1':'0');
  $('#gedit').checked=ls.get('gedit')==='1';$('#gedit').onchange=e=>ls.set('gedit',e.target.checked?'1':'0');
  $('#gtpl').value=ls.get('gtpl')||'';$('#gtpl').oninput=e=>ls.set('gtpl',e.target.value);
  $('#gtplf').onclick=()=>{$('#gtpl').value=gptTplDefault();ls.set('gtpl',$('#gtpl').value)};
