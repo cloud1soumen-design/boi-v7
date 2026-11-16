@@ -1857,7 +1857,7 @@ function plainChatPrompt(idx,pr,TT){
  if(!/\{\{PARAGRAPHS\}\}/.test(tpl))o+='\n\n'+body;
  return o;
 }
-function chatPrompt(idx){let o=chatPrompt0(idx);if(SIMPLEBN&&!o.includes('SIMPLER NATURAL BANGLA MODE'))o=SIMPLE_TXT+'\n\n'+o;return o}
+function chatPrompt(idx){let o=chatPrompt0(idx);if(SIMPLEBN&&!o.includes('SIMPLER NATURAL BANGLA MODE'))o=SIMPLE_TXT+'\n\n'+o;if(ls.get('gcb')==='1'&&ls.get('gplain')!=='0')o+='\n\nPut your whole reply inside ONE single code block, so it can be copied with one tap.';return o}
 function chatPrompt0(idx){
  // ChatGPT-র জন্য সংকেত (⟦G0⟧) নয়: সাধারণ মূল লেখা + শব্দকোষের শব্দের আলাদা তালিকা
  const pr=idx.map(k=>({t:paras[k],toks:[]}));
@@ -2017,9 +2017,118 @@ function parseItems(body,job){
  if(job.idx.length===1)return {list:[{idx:job.idx[0],t:clean(body)}],found:marks.length};
  const blocks=body.split(/\n\s*\n/).map(x=>clean(x.replace(/^\s*(?:\*\*)?[0-9০-৯]+[.)]\s*/,''))).filter(Boolean);
  if(blocks.length===job.idx.length)return {list:blocks.map((t,k)=>({idx:job.idx[k],t})),found:marks.length};
- return {list:[],found:marks.length,blocks:blocks.length};
+ return {list:[],found:marks.length,blocks:blocks.length,arr:blocks};
+}
+
+// ===== v7: অনুচ্ছেদ-সংখ্যা না মিললে সম্পাদনার পপ-আপ (ChatGPT-র উত্তর মিলিয়ে নিয়ে তারপর বসানো) =====
+let fx=null;
+function fxCut(x){
+ const mid=x.length/2;let best=-1,bd=1e9;const re=/[।.!?](?=\s)/g;let m;
+ while((m=re.exec(x))){const p=m.index+1,d=Math.abs(p-mid);if(p>8&&p<x.length-8&&d<bd){bd=d;best=p}}
+ if(best<0){const sp=x.indexOf(' ',Math.floor(mid));if(sp>8&&sp<x.length-8)best=sp}
+ return best;
+}
+// প্রস্তাব: বেশি হলে পাশাপাশি অংশ জোড়া, কম হলে বড় অংশ বাক্যের শেষে ভাঙা।
+// স্মার্ট মিলানো (সেটিংসে অন/অফ): দৈর্ঘ্যের সঙ্গে মূলের সংখ্যা ও ইংরেজি নাম (ChatGPT যেগুলো সাধারণত রেখে দেয়) মিলিয়ে দেখে
+function fxFeat(src){
+ const f=new Set();
+ (src.match(/\d+/g)||[]).forEach(x=>f.add(x));
+ (src.match(/(?<=[a-z,;:)] )[A-Z][a-zA-Z]{3,}/g)||[]).forEach(x=>f.add(x.toLowerCase()));
+ return [...f].slice(0,12);
+}
+function fxHit(feat,txt){if(!feat||!feat.length)return -1;const t=D2A(txt).toLowerCase();let h=0;feat.forEach(x=>{if(t.includes(x))h++});return h/feat.length}
+function fxCutFor(x,fa,fb){ // দুই মূল অনুচ্ছেদের চিহ্ন ধরে সবচেয়ে ভালো কাটার জায়গা
+ const re=/[।.!?](?=\s)/g;let m,best=-1,bs=-1e9;
+ while((m=re.exec(x))){const p=m.index+1;if(p<8||p>x.length-8)continue;
+  const l=fxHit(fa,x.slice(0,p)),r=fxHit(fb,x.slice(p)),sc=(l<0?0.5:l)+(r<0?0.5:r)-Math.abs(p-x.length/2)/x.length*0.3;
+  if(sc>bs){bs=sc;best=p}}
+ return best;
+}
+function fxAuto(arr,srcs,smart){
+ const N=srcs.length,srcLens=srcs.map(x=>x.length),feats=smart?srcs.map(fxFeat):null;
+ let b=arr.map(x=>x.trim()).filter(Boolean);
+ if(b.length>N&&b.length>1&&/[:：]\s*$/.test(b[0]))b.shift();
+ if(b.length>N&&N>0){
+  const M=b.length,pre=[0];b.forEach(x=>pre.push(pre[pre.length-1]+x.length));
+  const r=pre[M]/(srcLens.reduce((a,x)=>a+x,0)||1),INF=1e18;
+  const dp=Array.from({length:N+1},()=>Array(M+1).fill(INF)),fr=Array.from({length:N+1},()=>Array(M+1).fill(0));dp[0][0]=0;
+  for(let k=1;k<=N;k++)for(let j=k;j<=M-(N-k);j++)for(let i=k-1;i<j;i++){
+   if(dp[k-1][i]>=INF)continue;
+   const d=Math.log(Math.max(1,pre[j]-pre[i])/Math.max(1,srcLens[k-1]*r));
+   let c=dp[k-1][i]+d*d;
+   if(smart){const h=fxHit(feats[k-1],b.slice(i,j).join(' '));if(h>=0)c+=2.5*(1-h)}
+   if(c<dp[k][j]){dp[k][j]=c;fr[k][j]=i}
+  }
+  if(dp[N][M]<INF){const cuts=[];let j=M;for(let k=N;k>=1;k--){const i=fr[k][j];cuts.unshift([i,j]);j=i}b=cuts.map(([i,j])=>b.slice(i,j).join(' '))}
+ }else if(b.length<N){
+  for(let g=0;g<60&&b.length<N;g++){
+   let bi=-1,bc=-1,bl=0,ca=-1;
+   b.forEach((x,k)=>{
+    if(fxCut(x)<=0)return;
+    let cov=0,first=-1;
+    if(smart)srcs.forEach((_,q)=>{const h=fxHit(feats[q],x);if(h>=0.5){cov++;if(first<0)first=q}});
+    if(cov>bc||(cov===bc&&x.length>bl)){bc=cov;bl=x.length;bi=k;ca=first}
+   });
+   if(bi<0)break;
+   let c=fxCut(b[bi]);
+   if(smart&&bc>=2&&ca>=0){const nx=srcs.findIndex((_,q)=>q>ca&&fxHit(feats[q],b[bi])>=0.5);if(nx>=0){const cc=fxCutFor(b[bi],feats[ca],feats[nx]);if(cc>0)c=cc}}
+   b.splice(bi,1,b[bi].slice(0,c).trim(),b[bi].slice(c).trim());
+  }
+ }
+ return b;
+}
+function fxOpen(arr,tail){
+ const job=gptJob;if(!job||!job.idx)return;
+ const srcs=job.idx.map(k=>job.snap[k]||''),b=fxAuto(arr,srcs,ls.get('gsm')!=='0');
+ fx={b,tail:tail||'',changed:b.length!==arr.length||b.some((x,k)=>x!==arr[k]),M0:arr.length};
+ sheet.style.display='flex';fxRender();
+}
+// ১ নম্বর: ChatGPT-কে পাঠানোর সংশোধনের বার্তা (কোনো নম্বর/মার্কার ছাড়া)
+function fxFixMsg(N,M){return 'Your reply has '+M+' paragraph(s), but I sent '+N+' source paragraph(s). Please give the Bangla translation again with exactly '+N+' paragraph(s): one for each source paragraph, in the same order, separated by one blank line. Do not merge or split paragraphs, and do not add numbering, headings or any extra text.'}
+function fxStatus(){
+ const job=gptJob;if(!fx||!job)return;
+ const N=job.idx.length,M=fx.b.length,empty=fx.b.some(x=>!x.trim()),okc=M===N&&!empty;
+ const st=$('#fxs');if(st){st.innerHTML=okc?'✅ <b>'+N+'টি = '+N+'টি</b> — মিলেছে, এবার বসাতে পারেন':'⚠ পাঠানো <b>'+N+'টি</b>, এখন উত্তরে <b>'+M+'টি</b>'+(empty?' (খালি ঘর আছে)':'')+(M>N?' — '+(M-N)+'টি বেশি: জোড়া দিন বা বাদ দিন':M<N?' — '+(N-M)+'টি কম: ✂ ভাগ করুন বা ➕ যোগ করুন':'');st.style.color=okc?'#2e7d32':'#c0392b'}
+ const ok=$('#fxok');if(ok)ok.disabled=!okc;
+}
+function fxRender(){
+ const job=gptJob;if(!fx||!job)return;
+ const keep=sheet.scrollTop;out.innerHTML='';
+ const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+ const hd=mk('div');hd.innerHTML='<b>✏️ অনুচ্ছেদ মিলিয়ে নিন</b><div style="font-size:13px;color:var(--mut);margin:3px 0 6px;line-height:1.6">ChatGPT-র উত্তরের অনুচ্ছেদ-সংখ্যা পাঠানোর সংখ্যার সঙ্গে মেলেনি, তাই ভুল জায়গায় বসাইনি।'+(fx.changed?' অ্যাপ দৈর্ঘ্য দেখে একটা মিলানো প্রস্তাব বানিয়েছে, ভালো করে দেখে নিন।':'')+' নিচের ঘরগুলো ঠিক করুন: প্রতি ঘরের ওপরে লেখা মূল অনুচ্ছেদের সঙ্গে ওই ঘরের বাংলা মিলতে হবে।</div>';
+ out.append(hd);
+ const st=mk('div');st.id='fxs';st.style.cssText='font-size:14px;margin:4px 0 8px;position:sticky;top:0;background:var(--card);padding:4px 0;z-index:2';out.append(st);
+ const tas=[];
+ fx.b.forEach((t,k)=>{
+  const row=mk('div');row.style.cssText='border-left:4px solid '+(k<job.idx.length?'var(--ac,#b4561f)':'#c0392b')+';padding:4px 8px;margin:8px 0;background:rgba(127,127,127,.07);border-radius:6px';
+  const cap=mk('div','',k<job.idx.length?'#'+(k+1)+' ← '+((job.snap[job.idx[k]]||'').replace(/\s+/g,' ').slice(0,70)+'…'):'⚠ বাড়তি ঘর — মিলবে না, জোড়া দিন বা বাদ দিন');cap.style.cssText='font-size:12.5px;color:var(--mut);margin-bottom:3px';
+  const ta=mk('textarea','gi');ta.rows=3;ta.value=t;ta.oninput=()=>{fx.b[k]=ta.value;fxStatus()};tas.push(ta);
+  const bar=mk('div');bar.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin-top:4px';
+  const btn=(l,f)=>{const b=mk('button','',l);b.style.cssText='padding:4px 9px;font-size:13px';b.onclick=()=>{f();fxRender()};bar.append(b)};
+  if(k>0)btn('⬆ ওপরের সাথে জোড়া',()=>{fx.b.splice(k-1,2,(fx.b[k-1].trim()+' '+fx.b[k].trim()).trim())});
+  if(k<fx.b.length-1)btn('⬇ নিচের সাথে জোড়া',()=>{fx.b.splice(k,2,(fx.b[k].trim()+' '+fx.b[k+1].trim()).trim())});
+  btn('✂ ভাগ',()=>{const v=tas[k].value;let c=tas[k].selectionStart;if(!(c>4&&c<v.length-4))c=fxCut(v);if(c>0)fx.b.splice(k,1,v.slice(0,c).trim(),v.slice(c).trim())});
+  btn('➕ নিচে খালি ঘর',()=>{fx.b.splice(k+1,0,'')});
+  btn('🗑 বাদ',()=>{fx.b.splice(k,1)});
+  row.append(cap,ta,bar);out.append(row);
+ });
+ if(!fx.b.length){const b=mk('button','','➕ ঘর যোগ করুন');b.onclick=()=>{fx.b.push('');fxRender()};out.append(b)}
+ const ft=mk('div');ft.style.cssText='display:flex;gap:8px;margin:10px 0 4px;position:sticky;bottom:0;background:var(--card);padding:6px 0';
+ const ok=mk('button','p','✅ পাতায় বসান');ok.id='fxok';
+ ok.onclick=()=>{
+  if(!gptJob){toast('কাজটি আর নেই, আবার 💬 চাপুন');return}
+  const body=fx.b.map(x=>x.replace(/\n\s*\n/g,'\n').trim()).join('\n\n'),tail=fx.tail;fx=null;
+  sheet.style.display='none';
+  applyGpt(body+(tail?'\n\n'+tail:''),false);
+ };
+ const no=mk('button','','বাতিল');no.onclick=()=>{fx=null;sheet.style.display='none'};
+ ft.append(ok,no);
+ if(ls.get('gfm')!=='0'){const fm=mk('button','','📋 ChatGPT-র জন্য সংশোধনের বার্তা কপি');fm.onclick=async()=>{const N=job.idx.length,c=await copyText(fxFixMsg(N,fx.M0));fx=null;sheet.style.display='none';toast(c?'✅ বার্তা কপি হয়েছে। ChatGPT-তে পেস্ট করে পাঠান, নতুন উত্তর কপি করলে নিজে থেকেই বসবে।':'কপি হয়নি',6000)};ft.append(fm)}
+ out.append(ft);
+ fxStatus();sheet.scrollTop=keep;
 }
 function applyGpt(txt,auto){
+ txt=String(txt).replace(/^\s*```[a-zA-Z]*[ \t]*\n([\s\S]*?)\n?```\s*$/,'$1');
  const force=!auto;
  if(!gptJob){
   if(auto||!txt.trim())return false;
@@ -2061,7 +2170,7 @@ function applyGpt(txt,auto){
    if(same)loadPageCard();
    return true;
   }
-  if(ls.get('gnai')!=='0'&&pi.blocks&&pi.blocks!==gptJob.idx.length&&(!auto||(bn(txt)>lat(txt)&&txt.length!==window._gmis))){window._gmis=txt.length;toast('ChatGPT-র উত্তরে '+pi.blocks+'টি অনুচ্ছেদ পেয়েছি, কিন্তু পাঠিয়েছিলাম '+gptJob.idx.length+'টি। ভুল জায়গায় বসাইনি। ChatGPT-কে বলুন: "ঠিক '+gptJob.idx.length+'টি অনুচ্ছেদ, মাঝে ফাঁকা লাইন দিয়ে", তারপর উত্তর আবার কপি করুন।',9000);return false}
+  if(ls.get('gnai')!=='0'&&pi.blocks&&pi.blocks!==gptJob.idx.length&&(!auto||(bn(txt)>lat(txt)&&txt.length!==window._gmis))){window._gmis=txt.length;fxOpen(pi.arr||[],cutAt!==undefined?txt.slice(cutAt):'');return false}
    if(!auto)toast('বাংলা অনুবাদ খুঁজে পাইনি (মার্কার পেয়েছি '+pi.found+'টি, আশা ছিল '+gptJob.idx.length+'টি)। ChatGPT-র পুরো উত্তর কপি করেছেন কি? না হলে 💬 আবার চেপে নতুন করে পাঠান।',7000);
   return false;
  }
@@ -2393,7 +2502,7 @@ $('#bGl').onclick=()=>{
  +'<input class="gi" id="gcl" placeholder="নিজের ChatGPT চ্যাট লিংক (ঐচ্ছিক, খালি রাখলে নতুন চ্যাট)">'
  +'<select class="gi" id="gscope"><option value="page">ChatGPT-তে পাঠাবে: পুরো পাতা (ছোট ছোট অংশে)</option><option value="hard">ChatGPT-তে পাঠাবে: শুধু কঠিন অংশ</option></select>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="gsh"> ChatGPT-তে সংক্ষিপ্ত প্রম্পট পাঠান (শুধু ইংরেজি অংশ + অনুবাদের অনুরোধ। নিজের নির্দেশনা ChatGPT-র Custom Instructions-এ একবার বসিয়ে রাখুন। ডিফল্ট চালু)</label>'
- +'<input class="gi" id="custs" placeholder="ChatGPT-র জন্য ছোট নির্দেশনা (ইংরেজিতে, প্রম্পটের সঙ্গে যাবে)"><label style="display:block;margin:6px 0"><input type="checkbox" id="glong"> ⚡ লম্বা প্রম্পটও ChatGPT খুলতেই বসিয়ে দাও (পেস্ট লাগবে না; না কাজ করলে টিক তুলে দিন, আগের মতো পেস্ট করতে হবে)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gall"> 📄 ChatGPT-তে একবারে পুরো পাতা পাঠান (অংশ-অংশ না করে; লম্বা পাতায় প্রম্পট বড় হবে)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gnai"> 🔍 শুধু AI-তে যায়নি এমন অনুচ্ছেদ ChatGPT-তে পাঠান (পাতার যে অনুচ্ছেদ AI অনুবাদ করেছে সেগুলো বাদ)। উত্তর পাতার অনুচ্ছেদেই বসবে, কার্ড হবে না। ডিফল্ট চালু</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gplain"> ChatGPT-তে অনুচ্ছেদ-নম্বর ছাড়া, বইয়ের মতো সাধারণ অনুচ্ছেদ পাঠান (ChatGPT একই ক্রমে ফাঁকা লাইন দিয়ে অনুচ্ছেদ ফেরত দেবে। ডিফল্ট চালু)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gedit"> ChatGPT-তে পাঠানোর আগে প্রতিবার প্রম্পট দেখে সম্পাদনা করব</label><div style="margin-top:6px"><b>✏️ ChatGPT প্রম্পট টেমপ্লেট</b> (খালি থাকলে ডিফল্ট চলবে)</div><textarea class="gi" id="gtpl" rows="9" placeholder="খালি = ডিফল্ট প্রম্পট। নিচের বোতাম চেপে ডিফল্ট লেখাটা এনে বদলাতে পারেন।"></textarea><button id="gtplf">📝 ডিফল্ট প্রম্পট এখানে আনুন</button> <button id="gtplr">↩ ডিফল্টে ফেরান</button><div style="font-size:12px;color:var(--mut);margin:4px 0">বসানো যায় এমন চিহ্ন: {{COUNT}} অনুচ্ছেদ-সংখ্যা, {{STYLE}} বাংলার ধরন, {{SUBJECT}} বইয়ের বিষয়, {{INSTRUCTIONS}} ছোট নির্দেশনা, {{TECHNICAL}} পরিভাষার নিয়ম, {{GLOSSARY}} শব্দকোষের শব্দ, {{PROFILEASK}} প্রোফাইল চাওয়া, {{PARAGRAPHS}} অনুচ্ছেদগুলো। {{PARAGRAPHS}} না থাকলে অনুচ্ছেদ শেষে জুড়ে যায়। এই টেমপ্লেট শুধু নম্বর-ছাড়া পদ্ধতিতে কাজ করে।</div>'
+ +'<input class="gi" id="custs" placeholder="ChatGPT-র জন্য ছোট নির্দেশনা (ইংরেজিতে, প্রম্পটের সঙ্গে যাবে)"><label style="display:block;margin:6px 0"><input type="checkbox" id="glong"> ⚡ লম্বা প্রম্পটও ChatGPT খুলতেই বসিয়ে দাও (পেস্ট লাগবে না; না কাজ করলে টিক তুলে দিন, আগের মতো পেস্ট করতে হবে)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gall"> 📄 ChatGPT-তে একবারে পুরো পাতা পাঠান (অংশ-অংশ না করে; লম্বা পাতায় প্রম্পট বড় হবে)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gnai"> 🔍 শুধু AI-তে যায়নি এমন অনুচ্ছেদ ChatGPT-তে পাঠান (পাতার যে অনুচ্ছেদ AI অনুবাদ করেছে সেগুলো বাদ)। উত্তর পাতার অনুচ্ছেদেই বসবে, কার্ড হবে না। ডিফল্ট চালু</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gfm"> 📋 অনুচ্ছেদ না মিললে পপ-আপে "ChatGPT-র জন্য সংশোধনের বার্তা কপি" বোতাম দেখাও (ডিফল্ট চালু)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gsm"> 🎯 স্মার্ট মিলানো: মিলানোর প্রস্তাবে দৈর্ঘ্যের সঙ্গে মূলের সংখ্যা ও ইংরেজি নামও দেখো (ডিফল্ট চালু)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gcb"> 🧱 ChatGPT-কে পুরো উত্তর একটা কোড-ব্লকে দিতে বলো (প্রম্পটে শুধু একটা লাইন যোগ হয়; ডিফল্ট বন্ধ)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gplain"> ChatGPT-তে অনুচ্ছেদ-নম্বর ছাড়া, বইয়ের মতো সাধারণ অনুচ্ছেদ পাঠান (ChatGPT একই ক্রমে ফাঁকা লাইন দিয়ে অনুচ্ছেদ ফেরত দেবে। ডিফল্ট চালু)</label><label style="display:block;margin:6px 0"><input type="checkbox" id="gedit"> ChatGPT-তে পাঠানোর আগে প্রতিবার প্রম্পট দেখে সম্পাদনা করব</label><div style="margin-top:6px"><b>✏️ ChatGPT প্রম্পট টেমপ্লেট</b> (খালি থাকলে ডিফল্ট চলবে)</div><textarea class="gi" id="gtpl" rows="9" placeholder="খালি = ডিফল্ট প্রম্পট। নিচের বোতাম চেপে ডিফল্ট লেখাটা এনে বদলাতে পারেন।"></textarea><button id="gtplf">📝 ডিফল্ট প্রম্পট এখানে আনুন</button> <button id="gtplr">↩ ডিফল্টে ফেরান</button><div style="font-size:12px;color:var(--mut);margin:4px 0">বসানো যায় এমন চিহ্ন: {{COUNT}} অনুচ্ছেদ-সংখ্যা, {{STYLE}} বাংলার ধরন, {{SUBJECT}} বইয়ের বিষয়, {{INSTRUCTIONS}} ছোট নির্দেশনা, {{TECHNICAL}} পরিভাষার নিয়ম, {{GLOSSARY}} শব্দকোষের শব্দ, {{PROFILEASK}} প্রোফাইল চাওয়া, {{PARAGRAPHS}} অনুচ্ছেদগুলো। {{PARAGRAPHS}} না থাকলে অনুচ্ছেদ শেষে জুড়ে যায়। এই টেমপ্লেট শুধু নম্বর-ছাড়া পদ্ধতিতে কাজ করে।</div>'
  +'<div id="bp" style="margin:6px 0;font-size:15px;color:var(--mut)"></div>'
  +'<button class="p" id="gs">সেভ করুন</button> <button id="gc">বন্ধ করুন</button> <button id="gtest">🔌 Gemini পরীক্ষা</button> <button id="gpst">📥 ChatGPT-র উত্তর পেস্ট করুন</button> <button id="wzgo">🧭 সেটআপ গাইড</button> <button id="inst">📲 ইনস্টল পরীক্ষা</button> <button id="bpr">প্রোফাইল রিসেট</button> <button id="bpi">📥 AI-র শেখা টার্ম শব্দকোষে নিন</button> <button id="vbump">🔄 সব AI অনুবাদ নতুন করে</button> <button id="pgre">🔄 শুধু এই পাতা আবার</button><div id="gres" style="margin-top:6px"></div>';
  $('#gt').value=gl.map(g=>g.bn?g.en+' = '+g.bn:g.en).join('\n');
@@ -2458,7 +2567,7 @@ $('#bGl').onclick=()=>{
  $('#bpr').onclick=()=>{bookCtx={profile:'',terms:{}};glRe=null;if(key)kvSet('bc:'+key,bookCtx);bpShow();toast('প্রোফাইল রিসেট হয়েছে')};
  $('#glu').value=glu;$('#glauto2').checked=glAuto2;$('#glrev').checked=glRev;if($('#simp')){$('#simp').checked=SIMPLEBN;$('#simp').onchange=e=>{SIMPLEBN=e.target.checked;ls.set('simple',SIMPLEBN?'1':'0');toast(SIMPLEBN?'🪶 সহজ বাংলা চালু (নতুন অনুবাদ থেকে)':'🪶 সহজ বাংলা বন্ধ',3000)}}if($('#gplain')){
  $('#gplain').checked=ls.get('gplain')!=='0';$('#gplain').onchange=e=>ls.set('gplain',e.target.checked?'1':'0');
- $('#glong').checked=ls.get('glong')!=='0';$('#glong').onchange=e=>ls.set('glong',e.target.checked?'1':'0');$('#gall').checked=ls.get('gall')==='1';$('#gall').onchange=e=>ls.set('gall',e.target.checked?'1':'0');$('#gnai').checked=ls.get('gnai')!=='0';$('#gnai').onchange=e=>ls.set('gnai',e.target.checked?'1':'0');
+ $('#glong').checked=ls.get('glong')!=='0';$('#glong').onchange=e=>ls.set('glong',e.target.checked?'1':'0');$('#gall').checked=ls.get('gall')==='1';$('#gall').onchange=e=>ls.set('gall',e.target.checked?'1':'0');$('#gnai').checked=ls.get('gnai')!=='0';$('#gnai').onchange=e=>ls.set('gnai',e.target.checked?'1':'0');$('#gfm').checked=ls.get('gfm')!=='0';$('#gfm').onchange=e=>ls.set('gfm',e.target.checked?'1':'0');$('#gsm').checked=ls.get('gsm')!=='0';$('#gsm').onchange=e=>ls.set('gsm',e.target.checked?'1':'0');$('#gcb').checked=ls.get('gcb')==='1';$('#gcb').onchange=e=>ls.set('gcb',e.target.checked?'1':'0');
  $('#gedit').checked=ls.get('gedit')==='1';$('#gedit').onchange=e=>ls.set('gedit',e.target.checked?'1':'0');
  $('#gtpl').value=ls.get('gtpl')||'';$('#gtpl').oninput=e=>ls.set('gtpl',e.target.value);
  $('#gtplf').onclick=()=>{$('#gtpl').value=gptTplDefault();ls.set('gtpl',$('#gtpl').value)};
