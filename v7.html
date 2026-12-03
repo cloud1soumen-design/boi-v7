@@ -72,6 +72,7 @@ sup.fn{color:var(--fn);font-weight:700;font-size:.72em;line-height:0;cursor:poin
 #fnp .fnh{display:flex;justify-content:space-between;align-items:center;color:var(--fn);font-family:system-ui,sans-serif}
 #fnp .fno{color:var(--mut);font-size:14px;white-space:pre-wrap;margin-top:2px}
 #fnp .fnt{font-size:17px;white-space:pre-wrap;margin-top:6px}
+#bPg{font-size:12px}
 </style></head><body>
 <header>
  <label class="b p">📂<input id="file" type="file"></label><button id="bLib">📚</button>
@@ -87,6 +88,7 @@ sup.fn{color:var(--fn);font-weight:700;font-size:.72em;line-height:0;cursor:poin
  <button id="bGl">🧠 সেটিং</button>
  <button id="bOff">⬇ অফলাইন</button>
  <button id="bGpt">💬 GPT</button>
+ <button id="bPg">📄 পুরো পাতা GPT</button>
 </div><div id="selb"><button class="p" id="selbtn">💬 জিজ্ঞাসা</button><button id="seladd">➕ শব্দকোষ</button><button id="selhl">🖍</button></div><div id="toast"></div><div id="tip"></div>
 <script>/**
  * @licstart The following is the entire license notice for the
@@ -390,7 +392,7 @@ async function openPdf(buf){
     if(it.fnsup){const sn=String(it.str).trim(),ss=toSup(sn);if(cl&&ly!==null&&Math.abs(y-ly)<(it.fnh||it.height*2)*1.4){cl.s+=ss;supN.add(sn)}else pendSup=ss;continue}
      if(!cl||(ly!==null&&Math.abs(y-ly)>1)){cl={s:'',f:{},hw:0,hn:0,y,py:ly,ph:h};lines.push(cl)}
      if(pendSup){cl.s+=pendSup;pendSup=''}
-    cl.s+=it.str;ly=y;h=it.height||h;
+    cl.s+=it.str;ly=y;h=it.height||h;if(it.str.trim()){if(cl.x0===undefined)cl.x0=it.transform[4];cl.x1=Math.max(cl.x1||0,it.transform[4]+(it.width||0))}
     const L=it.str.trim().length;
     if(L){cl.f[it.fontName]=(cl.f[it.fontName]||0)+L;if(it.height){cl.hw+=it.height*L;cl.hn+=L}}
    }
@@ -430,21 +432,45 @@ async function openPdf(buf){
     if(lines[k0].gap&&run.length<=3&&txt.length>0&&txt.length<=160&&!/[.,;]$/.test(txt)&&!/^\d+$/.test(txt))run.forEach(x=>{x.head=true});
     k0=k1+1;
    }
-   // ৩) লাইন জুড়ে অনুচ্ছেদ: আগের নিয়ম (ফাঁক) + শিরোনাম/বডির সীমানায় ভাঙা
-   const r=[],rh=[],rd=[];let cur='',hw=0,hn=0,hd=true;
-   const pushP=()=>{r.push(cur);rh.push(hn?hw/hn:0);rd.push(hd&&cur.trim()!=='');cur='';hw=0;hn=0;hd=true};
+   // v7: বইয়ের লাইন-কাঠামো — ছোট লাইন/কবিতা/তালিকা/ইন্ডেন্ট আলাদা অনুচ্ছেদ। শুধু বডি ডান-সমান (justified) বোঝা গেলে চলে, নইলে আগের মতোই
+    let colQ=null;
+    {
+     const body=lines.filter(L=>!L.head&&!L.edge&&L.x0!==undefined&&L.len>=30);
+     if(body.length>=6){
+      const xs=body.map(L=>L.x1).sort((a,b)=>a-b),colR=xs[Math.floor(xs.length*0.9)],bins={};
+      body.forEach(L=>{const kk=Math.round(L.x0/4);bins[kk]=(bins[kk]||0)+1});
+      let bk=null,bc=0;for(const kk in bins)if(bins[kk]>bc){bc=bins[kk];bk=+kk}
+      const colL=bk*4,W=colR-colL,pw=(vw[2]-vw[0])||600,tol=Math.max(8,0.035*W);
+      // মাঝ-অনুচ্ছেদের লাইন (পরেরটা গ্যাপহীন, ইন্ডেন্টহীন) ডান-মার্জিন ছুঁলে বোঝা যায় পাতাটা ডান-সমান
+      const mid=[];lines.forEach((L,k)=>{const N=lines[k+1];if(N&&!N.gap&&!N.head&&!L.head&&!L.edge&&L.x0!==undefined&&N.x0!==undefined&&Math.abs(N.x0-colL)<=tol&&L.len>=20)mid.push(L)});
+      const reach=mid.length?mid.filter(L=>L.x1>=colR-0.04*W).length/mid.length:0;
+      const far=body.filter(L=>L.x0>colL+0.35*W).length/body.length;
+      if(W>0.3*pw&&mid.length>=3&&reach>=0.8&&far<0.1){
+       const short=L=>L.x1<colR-0.1*W,ind=L=>L.x0>colL+tol,lm=/^\s*(\d{1,2}[.)]|[•·\-–—*])\s+\S/;
+       lines.forEach((L,k)=>{
+        if(k===0||L.gap||L.head||L.edge||L.x0===undefined)return;
+        const P=lines[k-1];if(P.head||P.edge||P.x0===undefined)return;
+        if(short(P)&&(ind(L)||short(L)||lm.test(L.s)))L.brk=true;
+       });
+       colQ=colL+0.09*W;
+      }
+     }
+    }
+    // ৩) লাইন জুড়ে অনুচ্ছেদ: আগের নিয়ম (ফাঁক) + শিরোনাম/বডির সীমানায় ভাঙা
+   const r=[],rh=[],rd=[],rq=[];let cur='',hw=0,hn=0,hd=true,mx=1e9;
+   const pushP=()=>{r.push(cur);rh.push(hn?hw/hn:0);rd.push(hd&&cur.trim()!=='');rq.push(mx);mx=1e9;cur='';hw=0;hn=0;hd=true};
    lines.forEach((L,k)=>{
-    if(k>0){if(L.gap||!!L.head!==!!lines[k-1].head)pushP();else cur+=' '}
-    cur+=L.s;hw+=L.hw;hn+=L.hn;if(!L.head)hd=false;
+    if(k>0){if(L.gap||L.brk||!!L.head!==!!lines[k-1].head)pushP();else cur+=' '}
+    cur+=L.s;hw+=L.hw;hn+=L.hn;if(!L.head)hd=false;if(L.x0!==undefined&&!L.head)mx=Math.min(mx,L.x0);
    });
    pushP();
-   const rr=r.map((s,k)=>({s:s.replace(/\s+/g,' ').trim(),h:rh[k],hd:rd[k]})).filter(x=>x.s);
+   const rr=r.map((s,k)=>({s:s.replace(/\s+/g,' ').trim(),h:rh[k],hd:rd[k],q:colQ!==null&&rq[k]>colQ})).filter(x=>x.s);
    const out=rr.map(x=>x.s);
    if(ocrOn&&out.join('').length<25){
     try{const o=await ocrPage(page,i);if(o.ps.length||o.crops.length){ocrUsed=true;ls.set('ocrb:'+key,'1');fnMap[i]={};rrMap[i]=null;metaMap[i]=[];return o.ps}}
     catch(e){setSt('⚠ OCR হয়নি: '+(e.message||e))}
    }
-   fnMap[i]=fnn;rrMap[i]=rr;try{metaMap[i]=pdfHeads(rr,[])}catch(e){metaMap[i]=[]}
+   fnMap[i]=fnn;rrMap[i]=rr;try{metaMap[i]=qMeta(pdfHeads(rr,[]),rr)}catch(e){metaMap[i]=[]}
    return out;
   },async render(i,w){
   const page=await d.getPage(i+1),v1=page.getViewport({scale:1}),sc=Math.min(3,(w/v1.width)*(window.devicePixelRatio||1)),vp=page.getViewport({scale:sc});
@@ -461,13 +487,14 @@ async function openPdf(buf){
  api.meta=async i=>{
   if(!(i in rrMap))await api.get(i);
   if(!rrMap[i])return [];
-  if(!finMap[i]){try{const ol=await Promise.race([olFor(i),new Promise(r=>setTimeout(()=>r(null),2500))]);if(ol){metaMap[i]=pdfHeads(rrMap[i],ol);finMap[i]=1}}catch(e){}}
+  if(!finMap[i]){try{const ol=await Promise.race([olFor(i),new Promise(r=>setTimeout(()=>r(null),2500))]);if(ol){metaMap[i]=qMeta(pdfHeads(rrMap[i],ol),rrMap[i]);finMap[i]=1}}catch(e){}}
   return metaMap[i]||[];
  };
  api.metaNow=i=>metaMap[i]||[];
   api.fn=async i=>{if(!(i in fnMap))await api.get(i);return fnMap[i]||{}};
  return api;
 }
+function qMeta(m,rr){return (m||[]).map((x,k)=>x||((rr[k]&&rr[k].q)?{q:1}:x))}
 // ===== v6.1: হেডিং চেনা (h1–h6, class, সূচি, PDF-এর অক্ষর-মাপ) =====
 function pdfHeads(rr,ol){
  const m=rr.map(()=>null);
@@ -1892,6 +1919,7 @@ async function suggestGpt(){
 }
 $('#gsend').onclick=()=>$('#bGpt').click();
 async function nextGroup(){
+ if(window._gWhole){window._gWhole=false;const all=[];paras.forEach((p,k)=>{if(String(p).trim())all.push(k)});return all.length?{idx:all.slice(),hard:false,all:all.slice(),rest:0,nai:false,whole:true}:null}
  const blks=[...view.querySelectorAll('.blk')];
  const todo=[];
  const nai=ls.get('gnai')!=='0',isAiB=b=>!!b&&!!b.querySelector('.tr')&&b.querySelector('.tr').classList.contains('ai')&&b.dataset.vf!=='bad';
@@ -2262,9 +2290,14 @@ $('#bGpt').onclick=async()=>{
  const pre=openChat(txt,ls.get('gmode')||'web');
  if(!copied)showPromptBox(txt);
  gbar(true);
- toast((g.nai?'🔍 AI-তে যায়নি এমন '+g.idx.length+'টি অনুচ্ছেদ যাচ্ছে (পাতায় মোট '+paras.length+'টি)। ':'')+(g.hard?'⭐ কঠিন '+g.idx.length+'টি অংশ। ':'')+(g.rest>0?'বাকি '+g.rest+'টি অনুচ্ছেদ পরের রাউন্ডে (উত্তর পেস্টের পর 💬 আবার চাপুন)। ':'')+(pre?'ChatGPT খুলছে, প্রম্পট বসানো থাকবে। না থাকলে পেস্ট করুন।':(copied?'প্রম্পট কপি হয়েছে (লম্বা বলে আগে থেকে বসানো যায়নি)। ChatGPT না খুললে ওপরের 📱/🌐 বোতাম চাপুন, তারপর বার্তার ঘরে চেপে ধরে Paste করে পাঠান।':'অটো কপি হয়নি, নিচের ঘরে ম্যানুয়ালি করুন।')),6000);
+ toast((g.whole?'📄 পুরো পাতার '+g.idx.length+'টি অনুচ্ছেদ একসাথে যাচ্ছে। ':'')+(g.nai?'🔍 AI-তে যায়নি এমন '+g.idx.length+'টি অনুচ্ছেদ যাচ্ছে (পাতায় মোট '+paras.length+'টি)। ':'')+(g.hard?'⭐ কঠিন '+g.idx.length+'টি অংশ। ':'')+(g.rest>0?'বাকি '+g.rest+'টি অনুচ্ছেদ পরের রাউন্ডে (উত্তর পেস্টের পর 💬 আবার চাপুন)। ':'')+(pre?'ChatGPT খুলছে, প্রম্পট বসানো থাকবে। না থাকলে পেস্ট করুন।':(copied?'প্রম্পট কপি হয়েছে (লম্বা বলে আগে থেকে বসানো যায়নি)। ChatGPT না খুললে ওপরের 📱/🌐 বোতাম চাপুন, তারপর বার্তার ঘরে চেপে ধরে Paste করে পাঠান।':'অটো কপি হয়নি, নিচের ঘরে ম্যানুয়ালি করুন।')),6000);
  };
  if(ls.get('gedit')==='1')showPromptEdit(txt0,go);else await go(txt0);
+};
+// v7: 📄 পুরো পাতা একসাথে ChatGPT-তে — বাকি সব (প্রম্পট, কপি-পেস্ট, উত্তর বসানো) 💬 GPT-র মতোই
+$('#bPg').onclick=()=>{
+ if(!book||!paras.length){toast('আগে একটা বই খুলুন');return}
+ window._gWhole=true;$('#bGpt').click();window._gWhole=false;
 };
 let preStop=false;
 // ===== v6.16: সব 🔒 পাতা AI-তে উন্নত করা =====
