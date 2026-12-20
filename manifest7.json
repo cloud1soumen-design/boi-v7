@@ -20,5 +20,48 @@
    "type": "image/png",
    "purpose": "any maskable"
   }
+ ],
+ "share_target": {
+  "action": "./v7.html?share=1",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url",
+   "files": [
+    {
+     "name": "book",
+     "accept": [
+      "application/pdf",
+      "application/epub+zip",
+      "application/x-mobipocket-ebook",
+      ".pdf",
+      ".epub",
+      ".mobi",
+      ".azw3",
+      ".prc"
+     ]
+    }
+   ]
+  }
+ },
+ "file_handlers": [
+  {
+   "action": "./v7.html",
+   "accept": {
+    "application/pdf": [
+     ".pdf"
+    ],
+    "application/epub+zip": [
+     ".epub"
+    ],
+    "application/x-mobipocket-ebook": [
+     ".mobi",
+     ".azw3",
+     ".prc"
+    ]
+   }
+  }
  ]
 }

@@ -24,9 +24,9 @@ label.b{position:relative;overflow:hidden}
 .hello{text-align:center;color:var(--mut);margin-top:18vh;font-size:17px;line-height:1.8}
 #bar{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;gap:6px;padding:8px 10px;background:var(--bg);border-top:1px solid var(--bd);z-index:6}
 #bar button{flex:1;padding:10px 2px;font-size:13px}
-#sheet{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));max-height:55vh;overflow:hidden;flex-direction:column;background:var(--card);border-top:2px solid var(--ac);padding:0;z-index:7;display:none;font-size:17px;line-height:1.8;box-shadow:0 -6px 20px #0003}
+#sheet{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));max-height:55vh;overflow:hidden;flex-direction:column;background:var(--card);border-top:2px solid var(--ac);padding:0;z-index:9;display:none;font-size:17px;line-height:1.8;box-shadow:0 -6px 20px #0003}
 #out{white-space:pre-wrap;overflow:auto;padding:4px 16px 14px;flex:1;min-height:0}#sh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--bd);font-size:14px;color:var(--mut)}
-#x{padding:4px 14px}#st{font-size:12px;color:var(--mut);padding:3px 12px;text-align:center}#st:empty{display:none}#tl{font-size:12px;color:var(--ac);padding:2px 12px;text-align:center}#tl:empty{display:none}#ah{font-size:12px;color:var(--mut);padding:2px 12px;text-align:center}#ah:empty{display:none}#selb{gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:8;display:none}#selb button{box-shadow:0 4px 14px #0005;padding:10px 16px}.pgc{border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:.95em}.pgc b{display:block;color:var(--ac);margin-bottom:6px}.os{font-size:.85em;border-left:3px solid var(--mut);padding:4px 10px;margin:4px 0;font-family:Georgia,serif;white-space:pre-wrap}.note{font-size:.8em;border:1px dashed var(--ac);border-radius:8px;padding:6px 10px;margin:6px 0;white-space:pre-wrap;font-family:system-ui,'Noto Serif Bengali',sans-serif}.note b{color:var(--ac)}.nx{float:right;cursor:pointer;padding:0 6px}#gbar{flex-wrap:wrap}#gbar #gcopy{background:#fff;color:var(--ac);font-size:13px;padding:3px 9px;border:0;border-radius:8px}#gbar a.gl{color:#fff;border:1px solid #fff;border-radius:8px;padding:3px 9px;font-size:13px;text-decoration:none;white-space:nowrap}#gbar{display:none;font-size:13px;padding:6px 12px;background:var(--ac);color:#fff;align-items:center;justify-content:space-between;gap:8px}#gbar button{padding:4px 10px;font-size:13px}#gbar .p{background:#fff;color:var(--ac)}#pbar{display:none;font-size:12px;padding:4px 12px;background:var(--card);border-bottom:1px solid var(--bd);align-items:center;justify-content:space-between;gap:8px}#pbar button{padding:2px 10px;font-size:12px}
+#x{padding:4px 14px}#st{font-size:12px;color:var(--mut);padding:3px 12px;text-align:center}#st:empty{display:none}#tl{font-size:12px;color:var(--ac);padding:2px 12px;text-align:center}#tl:empty{display:none}#ah{font-size:12px;color:var(--mut);padding:2px 12px;text-align:center}#ah:empty{display:none}#selb{flex-wrap:wrap;max-width:96vw;justify-content:center;gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:8;display:none}#selb button{box-shadow:0 4px 14px #0005;padding:10px 16px}.pgc{border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:.95em}.pgc b{display:block;color:var(--ac);margin-bottom:6px}.os{font-size:.85em;border-left:3px solid var(--mut);padding:4px 10px;margin:4px 0;font-family:Georgia,serif;white-space:pre-wrap}.note{font-size:.8em;border:1px dashed var(--ac);border-radius:8px;padding:6px 10px;margin:6px 0;white-space:pre-wrap;font-family:system-ui,'Noto Serif Bengali',sans-serif}.note b{color:var(--ac)}.nx{float:right;cursor:pointer;padding:0 6px}#gbar{flex-wrap:wrap}#gbar #gcopy{background:#fff;color:var(--ac);font-size:13px;padding:3px 9px;border:0;border-radius:8px}#gbar a.gl{color:#fff;border:1px solid #fff;border-radius:8px;padding:3px 9px;font-size:13px;text-decoration:none;white-space:nowrap}#gbar{display:none;font-size:13px;padding:6px 12px;background:var(--ac);color:#fff;align-items:center;justify-content:space-between;gap:8px}#gbar button{padding:4px 10px;font-size:13px}#gbar .p{background:#fff;color:var(--ac)}#pbar{display:none;font-size:12px;padding:4px 12px;background:var(--card);border-bottom:1px solid var(--bd);align-items:center;justify-content:space-between;gap:8px}#pbar button{padding:2px 10px;font-size:12px}
 .blk{margin-bottom:1.1em}.blk p{margin:0 0 .5em}
 .tr{border-left:3px solid var(--ac);padding-left:10px}.tr:empty{display:none}.noauto .tr{display:none}
 .t{border-bottom:1px dotted var(--ac)}.e,.x{color:var(--ac)}.t,.e,.x,.k,.f{cursor:pointer}.bnonly .blk.done .o{display:none}.bnonly .blk.done.show .o{display:block;opacity:.7;font-size:.9em}.ob{display:none;font-size:.7em;border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:0 7px;margin-left:6px;cursor:pointer;font-family:system-ui,sans-serif}.bnonly .ob{display:inline}#tip .tipb{margin-top:6px;font-size:13px;padding:3px 10px;background:var(--bg);color:var(--fg);border:0;border-radius:8px}#tip{position:fixed;display:none;background:var(--fg);color:var(--bg);padding:6px 11px;border-radius:10px;font-size:15px;line-height:1.5;z-index:10;max-width:80vw;white-space:pre-line;font-family:system-ui,'Noto Serif Bengali',sans-serif;box-shadow:0 4px 14px #0004}.tr.ai::before{content:'✨ ';font-size:.8em}.pin{font-size:.72em;background:var(--ac);color:#fff;border-radius:8px;padding:1px 7px;margin-left:4px;white-space:nowrap;font-family:system-ui,sans-serif}.e{border-bottom:1px dashed var(--ac)}.k{color:var(--ac);font-weight:600}.f{color:var(--ac)}
@@ -34,7 +34,7 @@ label.b{position:relative;overflow:hidden}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;z-index:9;display:none}
 @media(min-width:760px){#view.auto{max-width:1100px}.auto .blk{display:grid;grid-template-columns:1fr 1fr;gap:22px}.bnonly.auto .blk.done{display:block}}
 :root[data-theme="sepia"]{--bg:#f4ecd8;--fg:#3b2f1e;--mut:#8a7a5c;--card:#fbf5e6;--ac:#9a4a14;--bd:#e0d3b4}
-::highlight(hl-yellow){background-color:rgba(255,214,0,.45)}::highlight(hl-green){background-color:rgba(76,175,80,.4)}::highlight(hl-pink){background-color:rgba(255,105,180,.4)}::highlight(hl-blue){background-color:rgba(66,165,245,.4)}
+::highlight(tts-s){background-color:rgba(255,214,0,.38)}::highlight(tts-w){background-color:rgba(255,120,0,.7);color:#000}::highlight(hl-yellow){background-color:rgba(255,214,0,.45)}::highlight(hl-green){background-color:rgba(76,175,80,.4)}::highlight(hl-pink){background-color:rgba(255,105,180,.4)}::highlight(hl-blue){background-color:rgba(66,165,245,.4)}
 .pm{font-size:.7em;border:1px solid var(--mut);color:var(--mut);border-radius:8px;padding:0 7px;margin-left:6px;cursor:pointer;font-family:system-ui,sans-serif;display:inline}
 .tg button{margin:4px 4px 4px 0}
 .il-on .blk.il-has .o,.il-on .blk.il-has .tr{display:none}.il{margin:0 0 .8em}.ilr{margin-bottom:.7em;padding-left:10px;border-left:3px solid var(--ac)}.ile{font-family:Georgia,serif;font-size:.82em;color:var(--mut)}.ilb{margin-top:2px}
@@ -62,6 +62,7 @@ label.b{position:relative;overflow:hidden}
 .bttl{font-size:12.5px;line-height:1.35;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
 .binf{font-size:11.5px;color:var(--mut)}
 .bdel{position:absolute;top:4px;right:4px;padding:2px 6px;font-size:12px;border-radius:8px;opacity:.92}
+.bser{right:auto;left:4px}
 
 /* v7: ফুটনোট চিহ্ন ও পপ-আপ */
 :root{--fn:#1a6fd6}
@@ -86,10 +87,9 @@ sup.fn{color:var(--fn);font-weight:700;font-size:.72em;line-height:0;cursor:poin
  <button id="bAuto" class="p" disabled>⇄ অনুবাদ চালু</button>
  <button id="bTerm" disabled>🔤 শব্দ তালিকা</button>
  <button id="bGl">🧠 সেটিং</button>
- <button id="bOff">⬇ অফলাইন</button>
- <button id="bGpt">💬 GPT</button>
+ <button id="bGpt" class="p">💬 ChatGPT</button>
  <button id="bPg">📄 পুরো পাতা GPT</button>
-</div><div id="selb"><button class="p" id="selbtn">💬 জিজ্ঞাসা</button><button id="seladd">➕ শব্দকোষ</button><button id="selhl">🖍</button></div><div id="toast"></div><div id="tip"></div>
+</div><div id="selb"><button class="p" id="selbtn">💬 জিজ্ঞাসা</button><button id="seladd">➕ শব্দকোষ</button><button id="selhl">🖍</button><button id="selrd">🔊 ইংরেজিতে পড়ুক</button></div><div id="toast"></div><div id="tip"></div>
 <script>/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
@@ -531,24 +531,66 @@ function fmtOf(e){
  if(!e||!e.closest)return null;
  if(e.tagName==='LI'||e.closest('li'))return{li:1};
  if(e.closest('blockquote'))return{q:1};
+ // v7.1: কবিতা/স্তবক/উদ্ধৃতি ক্লাসের ভেতরে, বা বাঁ-ইন্ডেন্ট দেওয়া, বা ছোট-ছোট ৩+ লাইনের অনুচ্ছেদ
+ try{
+  for(let x=e;x&&x.nodeType===1&&x.tagName!=='BODY';x=x.parentElement){
+   const c=((x.getAttribute('class')||'')+' '+(x.getAttribute('epub:type')||'')).toLowerCase();
+   if(/verse|poem|stanza|epigraph|poetry|(^|[\s_-])lg([\s_-]|$)|quote|extract/.test(c))return{q:1};
+  }
+  const st=(e.getAttribute('style')||'');
+  if(/(margin|padding)-left\s*:\s*[1-9]\d*(\.\d+)?\s*(em|rem|%|px)/i.test(st))return{q:1};
+  const ln=String(e.textContent||'').split('\uE000').map(x=>x.trim()).filter(Boolean);
+  if(ln.length>=3&&ln.every(x=>x.length<=90)&&ln.reduce((a,x)=>a+x.length,0)/ln.length<=60)return{q:1};
+ }catch(x){}
  return null;
 }
 async function openEpubRaw(buf){
  const z=await JSZip.loadAsync(buf);
- const rd=async p=>{const f=z.file(p);return f?f.async('string'):null};
- const X=s=>new DOMParser().parseFromString(s,'application/xml');
- const op=X(await rd('META-INF/container.xml')).querySelector('rootfile').getAttribute('full-path');
+ const safeDec=x=>{try{return decodeURIComponent(x)}catch(e){return x}};
+ const normP=pth=>{const o=[];String(pth).replace(/\\/g,'/').split('/').forEach(sg=>{if(sg==='..')o.pop();else if(sg&&sg!=='.')o.push(sg)});return o.join('/')};
+ const lowMap=new Map();z.forEach((p,f)=>{if(!f.dir)lowMap.set(normP(p).toLowerCase(),f)});
+ const getF=p=>{
+  if(p==null)return null;
+  const cands=[p,safeDec(p),normP(p),normP(safeDec(p))];
+  for(const c of cands){const f=z.file(c);if(f)return f}
+  for(const c of cands){const f=lowMap.get(normP(c).toLowerCase());if(f)return f}
+  return null;
+ };
+ const rd=async p=>{const f=getF(p);if(!f)return null;let t=await f.async('string');if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);return t};
+ const X=s=>new DOMParser().parseFromString(String(s||'').replace(/^\uFEFF/,'').trimStart(),'application/xml');
+ // DRM: font obfuscation is fine; anything else means the text itself is locked
+ const encT=await rd('META-INF/encryption.xml');
+ if(encT){
+  const algs=[...encT.matchAll(/Algorithm\s*=\s*["']([^"']+)["']/g)].map(m=>m[1]);
+  if(algs.some(a=>!/idpf\.org\/2008\/embedding|adobe\.com\/pdf\/enc#RC/i.test(a)))throw new Error('DRM');
+ }
+ // find the package (.opf)
+ let op=null;
+ const ct=await rd('META-INF/container.xml');
+ if(ct){
+  const m=ct.match(/full-path\s*=\s*["']([^"']+\.opf)["']/i)||ct.match(/full-path\s*=\s*["']([^"']+)["']/i);
+  if(m)op=normP(safeDec(m[1]));
+ }
+ if(!op||!getF(op)){
+  const guess=[...lowMap.keys()].find(k=>/\.opf$/.test(k));
+  if(guess)op=normP(lowMap.get(guess).name);
+ }
+ if(!op||!getF(op))throw new Error('BAD');
  const dir=op.replace(/[^/]*$/,'');
- const opf=X(await rd(op));const man={};
- opf.querySelectorAll('manifest > item').forEach(i=>man[i.getAttribute('id')]=i.getAttribute('href'));
- const sp=[...opf.querySelectorAll('spine > itemref')].map(r=>man[r.getAttribute('idref')]).filter(Boolean);
+ const opf=X(await rd(op));
+ if(opf.querySelector('parsererror')&&!opf.querySelector('manifest'))throw new Error('BAD');
+ const man={},mtype={};
+ opf.querySelectorAll('manifest > item').forEach(i=>{const id=i.getAttribute('id');man[id]=normP(dir+safeDec(i.getAttribute('href')||''));mtype[id]=i.getAttribute('media-type')||''});
+ let sp=[...opf.querySelectorAll('spine > itemref')].map(r=>man[r.getAttribute('idref')]).filter(Boolean);
+ if(!sp.length)sp=Object.keys(man).filter(id=>/x?html/i.test(mtype[id])||/\.(x?html?)$/i.test(man[id])).map(id=>man[id]);
+ if(!sp.length)sp=[...lowMap.values()].map(f=>normP(f.name)).filter(p=>/\.x?html?$/i.test(p)&&!/(^|\/)(nav|toc)\.x?html?$/i.test(p)).sort();
+ if(!sp.length)throw new Error('EMPTY');
  const imgCache=new Map(),fcache=new Map();
- const normP=pth=>{const o=[];pth.split('/').forEach(sg=>{if(sg==='..')o.pop();else if(sg&&sg!=='.')o.push(sg)});return o.join('/')};
  return{n:sp.length,async loadImg(it){
   const s=it.src;if(/^(data:|https?:)/i.test(s))return s;
-  const pth=normP(/^\//.test(s)?s.slice(1):(it.base+decodeURIComponent(s.split('#')[0].split('?')[0])));
+  const pth=normP(/^\//.test(s)?s.slice(1):(it.base+safeDec(s.split('#')[0].split('?')[0])));
   if(imgCache.has(pth))return imgCache.get(pth);
-  const f=z.file(pth)||z.file(decodeURIComponent(pth));if(!f)throw new Error('img');
+  const f=getF(pth);if(!f)throw new Error('img');
   const ab=await f.async('arraybuffer'),ext=(pth.split('.').pop()||'').toLowerCase();
   const mt={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',svg:'image/svg+xml',webp:'image/webp',bmp:'image/bmp'}[ext]||'image/jpeg';
   const u=URL.createObjectURL(new Blob([ab],{type:mt}));imgCache.set(pth,u);return u;
@@ -556,24 +598,23 @@ async function openEpubRaw(buf){
   const items=[...opf.querySelectorAll('manifest > item')];
   const navI=items.find(x=>(x.getAttribute('properties')||'').split(' ').includes('nav'));
   const ncxI=items.find(x=>x.getAttribute('media-type')==='application/x-dtbncx+xml');
-  const norm=pth=>{const o=[];pth.split('/').forEach(sg=>{if(sg==='..')o.pop();else if(sg&&sg!=='.')o.push(sg)});return o.join('/')};
-  const idxOf=hr=>{hr=decodeURIComponent((hr||'').split('#')[0]);return sp.findIndex(x=>{x=decodeURIComponent(x);return x===hr||x.split('/').pop()===hr.split('/').pop()})};
+  const idxOf=hr=>{hr=normP(safeDec((hr||'').split('#')[0]));return sp.findIndex(x=>x===hr||x.split('/').pop()===hr.split('/').pop())};
   const out=[];
   if(navI){
-   const nh=decodeURIComponent(navI.getAttribute('href')),nd=nh.includes('/')?nh.replace(/[^/]*$/,''):'';
-   const t=await rd(dir+nh);
+   const np=normP(dir+safeDec(navI.getAttribute('href'))),nd=np.replace(/[^/]*$/,'');
+   const t=await rd(np);
    if(t){const doc=new DOMParser().parseFromString(t,'text/html');const nav=doc.querySelector('nav[epub\\:type="toc"]')||doc.querySelector('nav');
-    if(nav)nav.querySelectorAll('a').forEach(a=>{let l=0,e=a;while((e=e.parentElement)&&e!==nav){if(e.tagName==='OL')l++}out.push({t:a.textContent.replace(/\s+/g,' ').trim(),i:idxOf(norm(nd+(a.getAttribute('href')||''))),l:Math.max(0,l-1)})});}
+    if(nav)nav.querySelectorAll('a').forEach(a=>{let l=0,e=a;while((e=e.parentElement)&&e!==nav){if(e.tagName==='OL')l++}out.push({t:a.textContent.replace(/\s+/g,' ').trim(),i:idxOf(nd+(a.getAttribute('href')||'')),l:Math.max(0,l-1)})});}
   }
   if(!out.length&&ncxI){
-   const nh=decodeURIComponent(ncxI.getAttribute('href')),nd=nh.includes('/')?nh.replace(/[^/]*$/,''):'';
-   const t=await rd(dir+nh);
-   if(t){const doc=X(t);doc.querySelectorAll('navPoint').forEach(np=>{let l=0,e=np;while((e=e.parentElement)&&e.tagName==='navPoint')l++;const lab=np.querySelector('navLabel > text'),c=np.querySelector('content');if(lab&&c)out.push({t:lab.textContent.trim(),i:idxOf(norm(nd+(c.getAttribute('src')||''))),l})})}
+   const np=normP(dir+safeDec(ncxI.getAttribute('href'))),nd=np.replace(/[^/]*$/,'');
+   const t=await rd(np);
+   if(t){const doc=X(t);doc.querySelectorAll('navPoint').forEach(n=>{let l=0,e=n;while((e=e.parentElement)&&e.tagName==='navPoint')l++;const lab=n.querySelector('navLabel > text'),c=n.querySelector('content');if(lab&&c)out.push({t:lab.textContent.trim(),i:idxOf(nd+(c.getAttribute('src')||'')),l})})}
   }
   return out;
  },async parse(i){
-  const h=decodeURIComponent(sp[i]);
-  const t1=await rd(dir+h),hp=t1!==null?dir+h:h,t=(t1!==null?t1:await rd(h))||'';
+  const hp=sp[i];
+  const t=(await rd(hp))||'';
   const base=hp.replace(/[^/]*$/,'');
   const doc=new DOMParser().parseFromString(t,'text/html'),b=doc.body,imgs0=[];
   b.querySelectorAll('img,image').forEach(im=>{
@@ -584,7 +625,7 @@ async function openEpubRaw(buf){
    else{const p=doc.createElement('p');p.textContent=mk;im.replaceWith(p)}
   });
    b.querySelectorAll('br').forEach(x=>x.replaceWith(doc.createTextNode('\uE000')));
-   let fnx={};try{await fnPrefetch(b,hp,async p=>(await rd(p))||(await rd(decodeURIComponent(p))),normP,fcache);fnx=fnCollect(doc,b,hp,normP,fcache)}catch(e){fnx={}}
+   let fnx={};try{await fnPrefetch(b,hp,async p=>(await rd(p)),normP,fcache);fnx=fnCollect(doc,b,hp,normP,fcache)}catch(e){fnx={}}
     const els=[...b.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li')];
    const cl=s=>s.replace(/\s+/g,' ').trim().replace(/ ?\uE000 ?/g,'\n').replace(/\n{2,}/g,'\n').replace(/^\n+|\n+$/g,'');
    let a=els.map(e=>({tx:cl(e.textContent),e})).filter(x=>x.tx);
@@ -735,27 +776,123 @@ async function openMobi(buf){
 }
 
 const lib=()=>{try{return JSON.parse(ls.get('lib')||'[]')}catch(e){return[]}};
+async function autoPre(from){
+ for(let i=0;i<60&&preBusy;i++)await sleepMs(1000);
+ if(preBusy||!book||!navigator.onLine)return;
+ preBusy=true;ls.set('preon:'+key,'1');wlOn();preUi('⬇ পড়ার সাথে সাথে অটো অনুবাদ চলছে…',0);
+ try{await preRunInner(from)}finally{preBusy=false;wlOff();preUi('',null)}
+}
+let lastWebUrl='',pendSer=null;
+const serList=()=>[...new Set(lib().map(x=>x.s).filter(Boolean))];
+const nextNo=sn=>Math.max(0,...lib().filter(x=>x.s===sn).map(x=>+x.n||0))+1;
+function serBox(p){
+ return '<div style="display:flex;gap:6px;margin:6px 0"><input id="'+p+'s" list="'+p+'dl" value="'+esc(ls.get('lastSer')||'')+'" placeholder="📂 সিরিজ (ঐচ্ছিক): নতুন নাম লিখুন বা বেছে নিন" style="flex:1;min-width:0;font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px"><datalist id="'+p+'dl">'+serList().map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist><input id="'+p+'n" type="number" min="1" placeholder="পর্ব নং" style="width:78px;font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px"></div>';
+}
+function readSer(w,p){
+ const sn=w.querySelector('#'+p+'s').value.trim();
+ ls.set('lastSer',sn);
+ return sn?{s:sn,n:+w.querySelector('#'+p+'n').value||0}:null;
+}
+async function getSaved(x){
+ let buf=await kvGet('bk:'+x.k);
+ if(!buf&&/^web:/.test(x.name)){try{const t=localStorage.getItem('wb:'+x.k);if(t)buf=new TextEncoder().encode(t).buffer}catch(e){}}
+ return buf||null;
+}
 async function openBuf(name,size,buf,save){
- view.className='';view.innerHTML='<div class="hello">লোড হচ্ছে…</div>';
+  view.className='';view.innerHTML='<div class="hello">লোড হচ্ছে…</div>';
  const isEpub=/\.epub$/i.test(name),isMobi=!isEpub&&(/\.(mobi|azw3?|prc)$/i.test(name)||(buf.byteLength>68&&String.fromCharCode(...new Uint8Array(buf,60,8))==='BOOKMOBI'));
  const k='pos:'+name+size+((isEpub||isMobi)?'#pg':'');
+ if(preBusy&&k!==key)preStop=true;
  try{
-  if(save){kvSet('bk:'+k,buf);const l=lib().filter(x=>x.k!==k&&!(x.name===name&&x.size===size));l.unshift({k,name,size});ls.set('lib',JSON.stringify(l.slice(0,30)))}
-  else if(isEpub||isMobi){const l=lib(),o=l.find(x=>x.name===name&&x.size===size&&x.k!==k);if(o){kvSet('bk:'+k,buf);kvDel('bk:'+o.k);ls.set('lib',JSON.stringify(l.map(x=>x===o?{k,name,size}:x)))}}
-  book=isEpub?await openEpub(buf.slice(0)):isMobi?await openMobi(buf.slice(0)):await openPdf(buf.slice(0));
-  total=book.n;key=k;ocrUsed=ls.get('ocrb:'+k)==='1';{const bp=ls.get('bp:'+k);if(bp)applyPreset(bp,true)}gPrev='';bookCtx=(await kvGet('bc:'+k))||{profile:'',terms:{}};glRe=null;
+  if(save){
+   let ok=true;const isW=/^web:/.test(name);
+   if(isW){
+    ok=false;
+    try{await kvSet('bk:'+k,buf);ok=!!(await kvGet('bk:'+k))}catch(e){}
+    if(!ok){try{localStorage.setItem('wb:'+k,new TextDecoder().decode(buf));ok=true}catch(e){}}
+    toast(ok?'✓ তাকে 📚 সেভ হয়েছে, পরে এখান থেকেই পড়ুন':'⚠ সেভ হয়নি, ব্রাউজারের স্টোরেজ বন্ধ বা ভরা',4000);
+   }else kvSet('bk:'+k,buf);
+   const ser=pendSer;pendSer=null;
+   const old0=lib().find(x=>x.k===k||(x.name===name&&x.size===size));
+   const sr=ser?{s:ser.s,n:ser.n||nextNo(ser.s)}:(old0&&old0.s?{s:old0.s,n:old0.n}:{});
+   const l=lib().filter(x=>x.k!==k&&!(x.name===name&&x.size===size));l.unshift({k,name,size,u:isW?lastWebUrl:'',...sr});ls.set('lib',JSON.stringify(l.slice(0,500)));
+  }
+  else if(isEpub||isMobi){const l=lib(),o=l.find(x=>x.name===name&&x.size===size&&x.k!==k);if(o){kvSet('bk:'+k,buf);kvDel('bk:'+o.k);ls.set('lib',JSON.stringify(l.map(x=>x===o?{...o,k}:x)))}}
+  book=/^web:/.test(name)?openWebBook(buf):isEpub?await openEpub(buf.slice(0)):isMobi?await openMobi(buf.slice(0)):await openPdf(buf.slice(0));
+  total=book.n;key=k;ls.set('last',k);ocrUsed=ls.get('ocrb:'+k)==='1';{const bp=ls.get('bp:'+k);if(bp)applyPreset(bp,true)}gPrev='';bookCtx=(await kvGet('bc:'+k))||{profile:'',terms:{}};glRe=null;
   pos=Math.min(Math.max(+ls.get(key)||0,0),total-1);
   $('#tot').textContent='/ '+total;
   ['prev','next','pg','bTerm','bAuto'].forEach(i=>$('#'+i).disabled=false);
   show();
-  if(save)setTimeout(()=>genCover(k,name,buf),1200);
-  if(ls.get('preon:'+k)==='1'&&!preBusy)toast('⬇ অফলাইন প্রস্তুতি অসম্পূর্ণ (পাতা '+((+ls.get('pre:'+k)||0)+1)+'/'+total+' পর্যন্ত হয়েছে)। ⬇ চাপলে আপনার বর্তমান পাতা থেকে এগোবে।',6000);
- }catch(err){const m=String(err&&err.message||'');view.innerHTML='<div class="hello">'+(m==='DRM'?'এই বইয়ে DRM লক আছে, খোলা যাবে না। DRM-মুক্ত কপি ব্যবহার করুন।':m==='HUFF'?'এই MOBI-র সংকোচন পদ্ধতি (HUFF/CDIC) সমর্থিত নয়। Calibre দিয়ে EPUB করে নিয়ে খুলুন।':m==='EMPTY'||m==='BAD'?'বইয়ে পড়ার মতো লেখা পাওয়া যায়নি। Calibre দিয়ে EPUB করে খুলে দেখুন।':'বইটি খোলা যায়নি। অন্য ফাইল চেষ্টা করুন।')+'</div>'}
+  if(save&&!/^web:/.test(name))setTimeout(()=>genCover(k,name,buf),1200);
+  if(/^web:/.test(name)&&ls.get('autoprep')!=='0'&&total>1){
+   if(save)setTimeout(()=>autoPre(1),2500);
+   else if(ls.get('preon:'+k)==='1'&&!preBusy)setTimeout(()=>autoPre(Math.min(total-1,Math.max(0,+ls.get('pre:'+k)||0))),2500);
+  }
+  if(ls.get('preon:'+k)==='1'&&!preBusy&&!/^web:/.test(name))toast('⬇ অফলাইন প্রস্তুতি অসম্পূর্ণ (পাতা '+((+ls.get('pre:'+k)||0)+1)+'/'+total+' পর্যন্ত হয়েছে)। ⬇ চাপলে আপনার বর্তমান পাতা থেকে এগোবে।',6000);
+ }catch(err){const m=String(err&&err.message||'');view.innerHTML='<div class="hello">'+(m==='DRM'?'এই বইয়ে DRM লক আছে, খোলা যাবে না। DRM-মুক্ত কপি ব্যবহার করুন।':m==='HUFF'?'এই MOBI-র সংকোচন পদ্ধতি (HUFF/CDIC) সমর্থিত নয়। Calibre দিয়ে EPUB করে নিয়ে খুলুন।':m==='EMPTY'||m==='BAD'?'বইয়ে পড়ার মতো লেখা পাওয়া যায়নি। Calibre দিয়ে EPUB করে খুলে দেখুন।':'বইটি খোলা যায়নি। অন্য ফাইল চেষ্টা করুন।'+(m?'<br><small style="color:var(--mut)">('+esc(m.slice(0,90))+')</small>':''))+'</div>'}
 }
+async function takeFile(f){
+ pendSer=null;
+ const isBook=/\.(pdf|epub|mobi|azw3?|prc)$/i.test(f.name||'');
+ if(/\.(txt|md|markdown)$/i.test(f.name||'')||(!isBook&&/^text\/(plain|markdown)$/.test(f.type||''))){
+  const p=pasteParas(await f.text());
+  if(!p.length){toast('ফাইলে লেখা নেই');return}
+  webFinish('',(f.name||'লেখা').replace(/\.[^.]+$/,''),'ফাইল',p,2600);return;
+ }
+ let name=f.name||'book';
+ if(!isBook){if(/epub/i.test(f.type))name+='.epub';else if(/mobi|mobipocket/i.test(f.type))name+='.mobi';else if(/pdf/i.test(f.type))name+='.pdf'}
+ await openBuf(name,f.size,await f.arrayBuffer(),true);
+}
+async function handleShared(){
+ let n=0,meta=null;
+ try{
+  const c=await caches.open('share-inbox'),ks=await c.keys();
+  const mk=ks.find(k=>/__share\/meta$/.test(k.url));
+  if(mk)meta=await (await c.match(mk)).json();
+  const fk=ks.filter(k=>/__share\/f\d+$/.test(k.url)).sort((a,b)=>a.url.localeCompare(b.url,undefined,{numeric:true}));
+  for(const k of fk){
+   const r=await c.match(k),b=await r.blob();
+   await takeFile(new File([b],decodeURIComponent(r.headers.get('x-name')||'book'),{type:r.headers.get('content-type')||''}));n++;
+  }
+  await Promise.all(ks.map(k=>c.delete(k)));
+ }catch(e){}
+ try{history.replaceState(null,'',location.pathname)}catch(e){}
+ if(n>1)toast(n+'টি বই তাকে যোগ হয়েছে',4000);
+ if(!n){
+  const tx=(meta&&meta.text)||'',m=tx.match(/https?:\/\/[^\s]+/);
+  if(m)askLink(m[0]);else if(tx.trim().length>30)askPaste(tx);else showLib();
+ }
+}
+if('launchQueue' in window)launchQueue.setConsumer(async p=>{for(const h of (p.files||[])){try{await takeFile(await h.getFile())}catch(e){}}});
 $('#file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
- openBuf(f.name,f.size,await f.arrayBuffer(),true);
+ takeFile(f);
 };
+async function openEntry(x){
+ const buf=await getSaved(x);
+ if(!buf){if(x.u){toast('আবার আনা হচ্ছে…');openWeb(x.u);return}toast('বইটি পাওয়া যায়নি, আবার খুলুন');return}
+ openBuf(x.name,x.size,buf,false);
+}
+function askSeries(x){
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6"><b>📂 সিরিজে রাখুন</b><br>'+esc((x.name||'').replace(/^web:/,'').slice(0,80))+'</div>'+serBox('sr')+'<div style="font-size:12px;color:var(--mut)">সিরিজের ঘর খালি রাখলে বইটি সিরিজ থেকে বের হবে। পর্ব নং খালি রাখলে সবার শেষে বসবে।</div><div style="display:flex;gap:8px;margin-top:8px"><button class="p" id="sro" style="flex:1">সেভ</button><button id="src">বাতিল</button></div></div>';
+ document.body.append(w);
+ w.querySelector('#srs').value=x.s||'';w.querySelector('#srn').value=x.n||'';
+ w.querySelector('#src').onclick=()=>w.remove();
+ w.querySelector('#sro').onclick=()=>{
+  const sn=w.querySelector('#srs').value.trim(),nv=+w.querySelector('#srn').value||0;
+  const l=lib().map(y=>{if(y.k!==x.k)return y;const z={...y};if(sn){z.s=sn;z.n=nv||nextNo(sn)}else{delete z.s;delete z.n}return z});
+  ls.set('lib',JSON.stringify(l));w.remove();showLib();
+ };
+}
+function serNextOpen(){
+ const cur=lib().find(x=>x.k===key);if(!cur||!cur.s)return false;
+ const nx=lib().filter(x=>x.s===cur.s&&(+x.n||0)>(+cur.n||0)).sort((p,q)=>(+p.n||0)-(+q.n||0))[0];
+ if(!nx)return false;
+ if(confirm('এই পর্ব শেষ। পরের পর্ব খুলবেন?\n'+(nx.name||'').replace(/^web:/,'')))openEntry(nx);
+ return true;
+}
 // ===== v6.1: বইয়ের কভার ছবি =====
 let coverQ=Promise.resolve();
 async function shrinkImg(blob,W){
@@ -884,26 +1021,247 @@ function showLib(){
  const lr=(()=>{try{return JSON.parse(ls.get('lastread')||'{}')}catch(e){return{}}})();
  const sortMode=ls.get('shelfsort')||'recent';
  const l=lib().map((x,i)=>({x,i})).sort((a,b)=>sortMode==='recent'?((lr[b.x.k]||0)-(lr[a.x.k]||0)||a.i-b.i):(a.i-b.i)).map(o=>o.x);sheet.style.display='none';view.className='';
- view.innerHTML='<div class="hello" style="margin-top:3vh">📚 আমার বইয়ের তাক (V7)<br>'+(l.length?'বইয়ে ট্যাপ করে পড়া চালিয়ে যান।':'এখনো কোনো বই নেই। ওপরে 📂 চেপে PDF, EPUB বা MOBI খুলুন, খোলা বই এখানে জমা থাকবে।')+'</div>';
+ view.innerHTML='<div class="hello" style="margin-top:3vh">📚 আমার বইয়ের তাক (V7)<br>'+(l.length?'বইয়ে ট্যাপ করে পড়া চালিয়ে যান।':'এখনো কোনো বই নেই। ওপরে 📂 চেপে PDF, EPUB বা MOBI খুলুন, নিচের বোতামে লিংক বা পেস্ট করা লেখা থেকেও বই বানানো যায়।')+'</div>';
+ {const ab=document.createElement('div');ab.className='tg';ab.style.cssText='text-align:center;margin:8px 0';ab.innerHTML='<button class="p" id="slk">🔗 লিংক থেকে</button><button class="p" id="spt">📝 লেখা পেস্ট করে</button>';view.append(ab);$('#slk').onclick=()=>askLink();$('#spt').onclick=()=>askPaste()}
  if(l.length>1){const sb=document.createElement('button');sb.id='shsort';sb.textContent=sortMode==='recent'?'↕ সর্বশেষ পড়া আগে ✓ (চাপলে যোগ করার ক্রম)':'↕ যোগ করার ক্রম (চাপলে সর্বশেষ পড়া আগে)';sb.style.cssText='margin:6px 0;font-size:13px';sb.onclick=()=>{ls.set('shelfsort',sortMode==='recent'?'added':'recent');showLib()};view.append(sb)}
- const grid=document.createElement('div');grid.className='shelf';view.append(grid);
- l.forEach(x=>{
+ const mkCard=x=>{
+  const isW=/^web:/.test(x.name);
   const card=document.createElement('div');card.className='bcard';
-  const nm=x.name.replace(/\.(pdf|epub|mobi|azw3?|prc)$/i,'');
+  const nm=isW?x.name.slice(4):x.name.replace(/\.(pdf|epub|mobi|azw3?|prc)$/i,'');
   const cv=document.createElement('div');cv.className='bcov';
-  const ph=document.createElement('div');ph.className='bph';ph.textContent=nm;cv.append(ph);
-  const ttl=document.createElement('div');ttl.className='bttl';ttl.textContent=nm;
+  const ph=document.createElement('div');ph.className='bph';ph.textContent=(isW?'🔗 ':'')+nm;cv.append(ph);
+  const ttl=document.createElement('div');ttl.className='bttl';ttl.textContent=(x.s&&x.n?'পর্ব '+x.n+' · ':'')+nm;
   const inf=document.createElement('div');inf.className='binf';inf.textContent='পাতা '+((+ls.get(x.k)||0)+1);
-  const open=async()=>{const buf=await kvGet('bk:'+x.k);if(!buf){toast('বইটি পাওয়া যায়নি, আবার খুলুন');return}openBuf(x.name,x.size,buf,false)};
+  const open=()=>openEntry(x);
   cv.onclick=open;ttl.onclick=open;
   const d=document.createElement('button');d.className='bdel';d.textContent='🗑';
-  d.onclick=()=>{if(!confirm('"'+x.name+'" তাক থেকে সরাবেন?'))return;kvDel('bk:'+x.k);kvDel('cv:'+x.k);ls.set('lib',JSON.stringify(lib().filter(y=>y.k!==x.k)));showLib()};
-  card.append(cv,ttl,inf,d);grid.append(card);
-  attachCover(x,cv);
+  d.onclick=()=>{if(!confirm('"'+x.name+'" তাক থেকে সরাবেন?'))return;kvDel('bk:'+x.k);kvDel('cv:'+x.k);try{localStorage.removeItem('wb:'+x.k)}catch(e){}ls.set('lib',JSON.stringify(lib().filter(y=>y.k!==x.k)));showLib()};
+  const g=document.createElement('button');g.className='bdel bser';g.textContent='📂';g.onclick=()=>askSeries(x);
+  card.append(cv,ttl,inf,d,g);
+  if(!isW)attachCover(x,cv);
+  return card;
+ };
+ const mkGrid=items=>{const g=document.createElement('div');g.className='shelf';items.forEach(x=>g.append(mkCard(x)));return g};
+ const sers=[...new Set(l.map(x=>x.s).filter(Boolean))];
+ sers.forEach(sn=>{
+  const items=l.filter(x=>x.s===sn).sort((p,q)=>(+p.n||0)-(+q.n||0));
+  const open=ls.get('serOpen:'+sn)!=='0';
+  const h=document.createElement('div');h.style.cssText='margin:16px 0 4px;font-weight:600;cursor:pointer';
+  h.textContent=(open?'▾ ':'▸ ')+'📂 '+sn+' ('+items.length+' পর্ব)';
+  h.onclick=()=>{ls.set('serOpen:'+sn,open?'0':'1');showLib()};
+  view.append(h);if(open)view.append(mkGrid(items));
  });
+ const rest=l.filter(x=>!x.s);
+ if(rest.length){if(sers.length){const h=document.createElement('div');h.style.cssText='margin:16px 0 4px;font-weight:600';h.textContent='📚 অন্যান্য';view.append(h)}view.append(mkGrid(rest))}
  const wbtn=document.createElement('button');wbtn.textContent='🧭 সেটআপ গাইড';wbtn.style.marginTop='14px';wbtn.onclick=()=>showWiz(1);view.append(wbtn);const ibt=document.createElement('button');ibt.textContent='📲 ইনস্টল পরীক্ষা';ibt.style.cssText='margin:14px 0 0 6px';ibt.onclick=openInstall;view.append(ibt);
 }
 $('#bLib').onclick=showLib;
+function openWebBook(buf){
+ const j=JSON.parse(new TextDecoder().decode(buf));
+ return{n:j.pages.length,async toc(){return j.pages.map((p,i)=>({t:(p[0]||'').slice(0,60),i,l:0}))},async get(i){return j.pages[i]||[]}};
+}
+function webParas(h){
+ const doc=new DOMParser().parseFromString(h,'text/html');
+ doc.querySelectorAll('script,style,noscript,nav,footer,aside,form,svg,iframe,button,select,[hidden],[aria-hidden="true"]').forEach(n=>n.remove());
+ const root=doc.querySelector('article')||doc.querySelector('main')||doc.body;
+ const Q='h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,figcaption,td';
+ const a=[...root.querySelectorAll(Q)].filter(e=>!e.querySelector(Q)).map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(t=>t.length>1);
+ const out=[];a.forEach(t=>{if(out[out.length-1]!==t)out.push(t)});
+ return{title:(doc.title||'').trim(),paras:out};
+}
+function mdParas(m){
+ let title='';const t=m.match(/^Title:\s*(.+)$/m);if(t)title=t[1].trim();
+ const i=m.indexOf('Markdown Content:');if(i>=0)m=m.slice(i+17);
+ const out=m.split(/\n\s*\n/).map(x=>x.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^[#>*\-\s\d.]+/,'').replace(/[*_`]/g,'').replace(/\s+/g,' ').trim()).filter(x=>x.length>1);
+ return{title,paras:out};
+}
+async function getWeb(u){
+ const px=[x=>'https://api.allorigins.win/raw?url='+encodeURIComponent(x),x=>'https://corsproxy.io/?url='+encodeURIComponent(x)];
+ for(const p of px){
+  try{const r=await fetch(p(u));if(!r.ok)continue;const h=await r.text();if(h&&h.length>300){const w=webParas(h);if(w.paras.length>2)return w}}catch(e){}
+ }
+ try{const r=await fetch('https://r.jina.ai/'+u);if(r.ok){const w=mdParas(await r.text());if(w.paras.length>0)return w}}catch(e){}
+ return null;
+}
+function splitText(t,max){
+ max=max||650;t=t.replace(/\s+/g,' ').trim();
+ if(t.length<=max)return t?[t]:[];
+ const sents=t.split(/(?<=[.!?।。؟])\s+/),out=[];let cur='';
+ const push=()=>{if(cur){out.push(cur);cur=''}};
+ for(let s of sents){
+  while(s.length>max){
+   let cut=s.lastIndexOf(' ',max);if(cut<max*0.5)cut=max;
+   const head=s.slice(0,cut).trim();s=s.slice(cut).trim();
+   if(cur&&cur.length+head.length+1<=max)cur+=' '+head;else{push();cur=head}
+   push();
+  }
+  if(!s)continue;
+  if(cur&&cur.length+s.length+1>max)push();
+  cur+=(cur?' ':'')+s;
+ }
+ push();return out;
+}
+function webFinish(u,title,host,paras,per){
+ lastWebUrl=u||'';
+ paras=paras.flatMap(p=>p.length>900?splitText(p,650):[p]);
+ per=Math.min(per||2200,2200);
+ const pages=[];let cur=[],n=0;
+ paras.forEach(p=>{cur.push(p);n+=p.length;if(n>(per||2200)){pages.push(cur);cur=[];n=0}});
+ if(cur.length)pages.push(cur);
+ const name='web:'+(title||host).slice(0,60)+' ('+host+')';
+ const buf=new TextEncoder().encode(JSON.stringify({url:u,pages})).buffer;
+ openBuf(name,buf.byteLength,buf,true);
+}
+const ytId=u=>{const m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/|v\/))([\w-]{11})/i);return m?m[1]:null};
+async function viaProxy(u,opt){
+ const px=[x=>'https://corsproxy.io/?url='+encodeURIComponent(x),x=>'https://api.allorigins.win/raw?url='+encodeURIComponent(x)];
+ for(const p of px){try{const r=await fetch(p(u),opt);if(r.ok){const t=await r.text();if(t&&t.length>20)return t}}catch(e){}}
+ return null;
+}
+function pickTrack(tr){
+ if(!tr||!tr.length)return null;
+ const pr=t=>(t.kind!=='asr'?0:10)+(/^en/.test(t.languageCode)?0:1);
+ return [...tr].sort((a,b)=>pr(a)-pr(b))[0];
+}
+async function ytTracks(id){
+ const h=await viaProxy('https://www.youtube.com/watch?v='+id+'&hl=en');
+ if(h){const m=h.match(/"captionTracks":(\[.*?\])(?:,"audioTracks"|,"translationLanguages"|\})/);if(m){try{const t=JSON.parse(m[1]);if(t.length)return t}catch(e){}}}
+ const body=JSON.stringify({context:{client:{clientName:'ANDROID',clientVersion:'19.09.37',androidSdkVersion:30,hl:'en'}},videoId:id});
+ const j=await viaProxy('https://www.youtube.com/youtubei/v1/player?prettyPrint=false',{method:'POST',headers:{'Content-Type':'application/json'},body});
+ if(j){try{const t=JSON.parse(j).captions?.playerCaptionsTracklistRenderer?.captionTracks;if(t&&t.length)return t}catch(e){}}
+ return null;
+}
+async function ytText(tk){
+ let x=await viaProxy(tk.baseUrl+'&fmt=json3');
+ if(x){try{const j=JSON.parse(x);const o=[];(j.events||[]).forEach(e=>{if(e.segs)o.push(e.segs.map(g=>g.utf8||'').join(''))});if(o.join('').trim())return o.map(z=>z.replace(/\s+/g,' ').trim()).filter(Boolean)}catch(e){}}
+ x=await viaProxy(tk.baseUrl);
+ if(x){const d=new DOMParser().parseFromString(x,'text/xml');const o=[...d.querySelectorAll('text,p')].map(n=>n.textContent.replace(/\s+/g,' ').trim()).filter(Boolean);if(o.length)return o}
+ return null;
+}
+const dcode=t=>{const e=document.createElement('textarea');e.innerHTML=t;return e.value};
+async function ytApi(id,key){
+ const H={headers:{Authorization:'Bearer '+key}},B='https://getyoutubetranscript.com/api/v1/';
+ const get=async l=>{const r=await fetch(B+'transcript?timestamps=true&v='+id+(l?'&language='+l:''),H);let j=null;try{j=await r.json()}catch(e){}return{s:r.status,j}};
+ try{
+  let x=await get('');
+  if(x.s===401){toast('API কী ঠিক নয়',5000);return null}
+  if(x.s===402||(x.j&&x.j.code==='PAYMENT_REQUIRED')){toast('API-র ফ্রি ক্রেডিট শেষ',5000);return null}
+  if(x.s===404){const l=await fetch(B+'transcript/languages?v='+id,H);if(l.ok){const lj=await l.json();const c=lj.data&&lj.data.default_language_code;if(c)x=await get(c)}}
+  const d=x.j&&x.j.data;if(!d)return null;
+  if(d.segments&&d.segments.length)return d.segments.map(g=>dcode(g.text||'').replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(d.transcript)return dcode(d.transcript).split(/(?<=[.!?।])\s+/).filter(Boolean);
+ }catch(e){}
+ return null;
+}
+function ytParas(lines){
+ const out=[];let cur='';
+ for(const l of lines){cur+=(cur?' ':'')+l;if(cur.length>=450&&/[.!?।…"”)]$/.test(cur)||cur.length>=700){out.push(cur);cur=''}}
+ if(cur)out.push(cur);
+ return out;
+}
+function cleanPasted(t){
+ const lines=t.split(/\n/).map(x=>x.trim()).filter(x=>x&&!/^\d{1,2}(:\d{2}){1,2}$/.test(x));
+ return ytParas(lines);
+}
+let ytErr='';
+async function ytGemini(id){
+ const key=gk;if(!key)return null;
+ const prompt='Transcribe all the speech in this video exactly as spoken, in the ORIGINAL language of the video. Do NOT translate. Output plain text only, grouped into natural paragraphs separated by blank lines. No timestamps, no speaker labels, no headings, no commentary. If there is no speech, transcribe the readable on-screen text instead.';
+ const ms=[...new Set([gm||'gemini-2.5-flash','gemini-2.5-flash'])];
+ for(const m of ms){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),480000);
+  const gc={temperature:0.2,maxOutputTokens:65536};
+  if(/^gemini-2\.5-flash/.test(m))gc.thinkingConfig={thinkingBudget:0};
+  try{
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{file_data:{file_uri:'https://www.youtube.com/watch?v='+id}},{text:prompt}]}],generationConfig:gc})});
+   const j=await r.json().catch(()=>null);
+   if(!r.ok){ytErr=(j&&j.error&&j.error.message)||('HTTP '+r.status);if(r.status===429||r.status===404||r.status===503)continue;break}
+   const c=j.candidates&&j.candidates[0];
+   const t=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||'').join(''):'';
+   if(t.trim()){if(c.finishReason==='MAX_TOKENS')toast('ভিডিও অনেক লম্বা, শুরুর অংশ আনা হয়েছে',5000);return t}
+   ytErr='Gemini কিছু ফেরত দেয়নি';
+  }catch(e){ytErr=String(e.message||e)}finally{clearTimeout(to)}
+ }
+ return null;
+}
+function gemParas(t){
+ t=t.replace(/\*\*|__|`/g,'').replace(/^#+\s*/gm,'');
+ let p=t.split(/\n\s*\n/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+ if(p.length<3&&t.length>1500)p=ytParas(t.split(/(?<=[.!?।。])\s+/));
+ const o=[];p.forEach(x=>{if(x.length<=900)o.push(x);else o.push(...ytParas(x.split(/(?<=[.!?।。])\s+/)))});
+ return o;
+}
+function askTranscript(u,host,title){
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6;margin-bottom:8px">'+(ytErr?'<div style="color:var(--ac);font-size:12px;margin-bottom:6px;word-break:break-word">'+esc(ytErr.slice(0,200))+'</div>':'')+'<b>সবচেয়ে সহজ (ফ্রি):</b> Gemini কী দিন। <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--ac)">aistudio.google.com/apikey</a> থেকে কী নিন। Gemini ভিডিওটা নিজেই শুনে লিখে দেবে, ক্যাপশন না থাকলেও চলবে।<div style="display:flex;gap:6px;margin:6px 0"><input id="ytk" placeholder="AIza..." style="flex:1;font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px"><button id="ytks" class="p">সেভ ও চালান</button></div><b>অথবা:</b> ইউটিউবে ভিডিওর নিচে <b>…আরও → ট্রান্সক্রিপ্ট দেখান</b> থেকে লেখা কপি করে নিচে পেস্ট করুন।</div><textarea id="ytp" style="width:100%;height:30vh;font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea><div style="display:flex;gap:8px;margin-top:8px"><button id="ytop">▶ ইউটিউবে খুলুন</button><button id="ytcb">📋 পেস্ট</button></div><div style="display:flex;gap:8px;margin-top:8px"><button class="p" id="ytok" style="flex:1">অনুবাদ করুন</button><button id="ytno">বাতিল</button></div></div>';
+ document.body.append(w);
+ w.querySelector('#ytk').value=gk||'';
+ w.querySelector('#ytks').onclick=()=>{const v=w.querySelector('#ytk').value.trim();if(!v){toast('কী লিখুন');return}gk=v;ls.set('gk',v);w.remove();const id=ytId(u);if(id)openYT(u,id)};
+ w.querySelector('#ytop').onclick=()=>window.open(u,'_blank');
+ w.querySelector('#ytcb').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t||t.length<20){toast('ক্লিপবোর্ডে ট্রান্সক্রিপ্ট নেই');return}w.querySelector('#ytp').value=t;toast('পেস্ট হয়েছে, এবার অনুবাদ চাপুন')}catch(e){toast('পেস্ট করতে ঘরে চেপে ধরে Paste দিন',4000)}};
+ w.querySelector('#ytno').onclick=()=>{pendSer=null;w.remove();showLib()};
+ w.querySelector('#ytok').onclick=()=>{const p=cleanPasted(w.querySelector('#ytp').value);if(!p.length){toast('কিছু পেস্ট করা হয়নি');return}w.remove();webFinish(u,title,host,p,2600)};
+}
+async function openYT(u,id){
+ ytErr='';
+ view.className='';view.innerHTML='<div class="hello">▶ ইউটিউব ট্রান্সক্রিপ্ট আনা হচ্ছে…</div>';
+ let title='YouTube '+id;
+ try{const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id));if(r.ok){const j=await r.json();if(j.title)title='▶ '+j.title}}catch(e){}
+ if(gk){
+  view.innerHTML='<div class="hello">▶ Gemini ভিডিওটা শুনে লিখছে…<br>লম্বা ভিডিওতে ১–৩ মিনিট লাগতে পারে, অ্যাপ খোলা রাখুন।</div>';
+  const t=await ytGemini(id);
+  if(t){const P=gemParas(t);if(P.length){webFinish(u,title,'youtube · Gemini',P,2600);return}}
+ }
+ view.innerHTML='<div class="hello">▶ ক্যাপশন খোঁজা হচ্ছে…</div>';
+ const tr=await ytTracks(id),tk=pickTrack(tr);
+ const lines=tk?await ytText(tk):null;
+ if(lines&&lines.length){webFinish(u,title,'youtube'+(tk.kind==='asr'?' · অটো-ক্যাপশন':''),ytParas(lines),2600);return}
+ askTranscript(u,'youtube',title);
+}
+async function openWeb(u){
+ u=(u||'').trim();if(!u)return;
+ if(!/^https?:\/\//i.test(u))u='https://'+u;
+ {const id=ytId(u);if(id)return openYT(u,id)}
+ let host='';try{host=new URL(u).hostname.replace(/^www\./,'')}catch(e){toast('লিংকটা ঠিক নয়');return}
+ view.className='';view.innerHTML='<div class="hello">🔗 ওয়েবসাইট আনা হচ্ছে…<br>'+host+'</div>';
+ const w=await getWeb(u);
+ if(!w){view.innerHTML='<div class="hello">এই সাইট থেকে লেখা আনা যায়নি (সাইটটি আটকে দিয়েছে বা ইন্টারনেট নেই)। অন্য লিংক চেষ্টা করুন।</div>';return}
+ webFinish(u,w.title,host,w.paras);
+}
+function pasteParas(t){
+ t=t.replace(/\r/g,'');
+ const chunks=t.split(/\n\s*\n/).map(x=>x.split('\n').filter(l=>!/^\s*\d{1,2}(:\d{2}){1,2}\s*$/.test(l)).join(' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ if(chunks.length>=3&&chunks.join('').length/chunks.length>80){const o=[];chunks.forEach(x=>{if(x.length<=900)o.push(x);else o.push(...ytParas(x.split(/(?<=[.!?।。])\s+/)))});return o}
+ return cleanPasted(t);
+}
+function askPaste(t0){
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6;margin-bottom:8px"><b>📝 যেকোনো লেখা/ট্রান্সক্রিপ্ট পেস্ট করুন</b> (যেকোনো ভাষা)। বাংলায় অনুবাদ হবে, আর 📚 তাকে সেভ থাকবে, পরে এসে পড়তে পারবেন।</div><input id="ptt" placeholder="নাম (ঐচ্ছিক), যেমন: ইউটিউব ভিডিও ১" style="width:100%;font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:6px;margin-bottom:6px">'+serBox('pz')+'<textarea id="ptx" style="width:100%;height:36vh;font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px"></textarea><label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="pta"> পড়ার সাথে সাথে বাকি অংশ অটো অনুবাদ হোক (ছোট ছোট ধাপে, লম্বা লেকচারের জন্য)</label><div style="display:flex;gap:8px;margin-top:8px"><button id="ptc">📋 পেস্ট</button><button class="p" id="pto" style="flex:1">অনুবাদ ও সেভ</button><button id="ptn">বাতিল</button></div></div>';
+ document.body.append(w);
+ w.querySelector('#ptc').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(!t){toast('ক্লিপবোর্ড খালি');return}w.querySelector('#ptx').value=t}catch(e){toast('ঘরে চেপে ধরে Paste দিন',4000)}};
+ if(typeof t0==='string')w.querySelector('#ptx').value=t0;
+ w.querySelector('#pta').checked=ls.get('autoprep')!=='0';
+ w.querySelector('#ptn').onclick=()=>w.remove();
+ w.querySelector('#pto').onclick=()=>{
+  const t=w.querySelector('#ptx').value;ls.set('autoprep',w.querySelector('#pta').checked?'1':'0');const p=pasteParas(t);
+  if(!p.length){toast('কিছু পেস্ট করা হয়নি');return}
+  const ti=(w.querySelector('#ptt').value.trim()||t.trim().replace(/\s+/g,' ').slice(0,40));
+  pendSer=readSer(w,'pz');w.remove();webFinish('',ti,'পেস্ট',p,2600);
+ };
+}
+
+function askLink(u0){
+ pendSer=null;
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:50;display:flex;align-items:center;justify-content:center;padding:14px';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6;margin-bottom:6px"><b>🔗 ওয়েবসাইট বা ইউটিউব লিংক</b> (যেকোনো ভাষা, বাংলায় অনুবাদ হবে)</div><div style="display:flex;gap:6px"><input id="lku" placeholder="https://..." style="flex:1;min-width:0;font:inherit;font-size:14px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:8px"><button id="lkc">📋</button></div>'+serBox('lk')+'<div style="display:flex;gap:8px;margin-top:8px"><button class="p" id="lko" style="flex:1">আনুন</button><button id="lkx">বাতিল</button></div></div>';
+ document.body.append(w);
+ if(typeof u0==='string')w.querySelector('#lku').value=u0;
+ w.querySelector('#lkc').onclick=async()=>{try{const t=(await navigator.clipboard.readText()||'').trim();if(t)w.querySelector('#lku').value=t}catch(e){toast('ঘরে চেপে ধরে Paste দিন',4000)}};
+ w.querySelector('#lkx').onclick=()=>w.remove();
+ w.querySelector('#lko').onclick=()=>{const u=w.querySelector('#lku').value.trim();if(!u){toast('লিংক দিন');return}pendSer=readSer(w,'lk');w.remove();openWeb(u)};
+}
+
+
 async function show(){
  view.innerHTML='';sheet.style.display='none';
  try{paras=await book.get(pos)}catch(e){paras=[]}
@@ -917,7 +1275,7 @@ async function show(){
  $('#pg').value=pos+1;ls.set(key,pos);touchRead();scrollTo(0,0);
  markBM();flashFind();scheduleHL();addImages(pos);
 }
-const go=n=>{if(!book)return;pos=Math.min(Math.max(n,0),total-1);show()};
+const go=n=>{if(!book)return;if(n>=total&&pos>=total-1&&serNextOpen())return;pos=Math.min(Math.max(n,0),total-1);show()};
 $('#prev').onclick=()=>go(pos-1);$('#next').onclick=()=>go(pos+1);
 $('#pg').onchange=e=>go((+e.target.value||1)-1);
 $('#x').onclick=()=>{sheet.style.display='none'};
@@ -1204,6 +1562,10 @@ function render(d,x,seen){
 }
 const dev=s=>(s.match(/[\u0900-\u0963\u0966-\u097F]/g)||[]).length;
 async function trPara(p,seen){
+ if(p.indexOf('\n')>0&&lat(p)+dev(p)>bn(p)){
+  const lines=p.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(lines.length>1){const outL=[];for(const ln of lines)outL.push(await trPara(ln,seen));return outL.join('\n')}
+ }
  if(lat(p)+dev(p)>bn(p)){
   const {t,toks}=protect(p,'en');
   const parts=[];let cur='';
@@ -1464,6 +1826,7 @@ function srcHint(list){
 let ctxNow=null,WMAP=+(ls.get('wmap')||8),RECUT=ls.get('recut')!=='0',strictNext=false,fixQ=Promise.resolve();
 function gprompt(list,mark,drafts){const s=gprompt0(list,drafts);return mark?s:s.replace('\u0001','')}
 let SIMPLEBN=ls.get('simple')==='1';
+const QUAL_TXT='QUALITY MODE (experimental, requested by the reader). Work as a senior translator of technical, philosophical and contemplative books:\n- Preserve the exact meaning: every claim, qualification, negation, condition (if / unless / only if), contrast and logical connector (because, therefore, however). Never add, drop, soften or explain anything.\n- Keep the author\'s sentence order and rhythm where Bangla allows; split a very long sentence only at a natural point.\n- Use ONE consistent Bangla rendering for each technical term across all paragraphs; if no accurate Bangla term exists, keep the term in Latin script instead of inventing one. Follow any glossary, protected term or instruction given.\n- Keep names, titles, numbers, dates, quotations, footnote markers, verse line breaks and other formatting exactly as in the source.\n- Before answering, silently re-read each sentence once and fix omissions, mistranslated terms and unnatural Bangla.';
 const SIMPLE_TXT='SIMPLER NATURAL BANGLA MODE (requested by the reader): this text is Tibetan Buddhist philosophy, Vedanta or science. Write in simple, clear, natural modern Bangla that an ordinary educated reader can follow in one reading: short sentences, everyday words, the way a good teacher would explain it aloud, and split very long English sentences into two or three Bangla ones. Avoid heavy Sanskritised compounds, stiff literal English word order and decorative literary Bangla. BUT the philosophy and the facts must stay exactly intact: never simplify away a distinction, a step of the argument, a qualification or the exact sense of a technical term; do not add your own explanations, examples or opinions and do not drop anything. Keep the established Bangla form of key terms (for example শূন্যতা, প্রতীত্যসমুৎপাদ, আত্মন, ব্রহ্মন, মায়া, বোধিচিত্ত, প্রজ্ঞা, দুঃখ, নির্বাণ) and the names of teachers and texts; if a term would be unclear to a newcomer, add a very short plain explanation in brackets once, on its first use. For science keep standard terminology and numbers exact. If simplicity and fidelity ever conflict, fidelity to the original meaning and spirit wins.';
 function gprompt0(list,drafts){
  const T=termTable(list);const REFM=!!(drafts&&drafts.some(d=>d));
@@ -1478,6 +1841,7 @@ function gprompt0(list,drafts){
   :'4. Technical/subject terms: be consistent everywhere. (a) Keep in English letters any term whose Bangla would blur or change the meaning; on its first occurrence in this input add the Bangla meaning in brackets, e.g. liquidity (তরলতা), then use the English alone. (b) Use plain Bangla for ordinary words and terms with a standard exact Bangla equivalent. (c) Always keep acronyms, names, brands, code, formulas and numbers as they are.\n')
  +'5. If a paragraph is already Bangla, keep its wording and only fix English words/terms inside it by rule 4. Keep headings short and list formatting. If a source paragraph contains line breaks (new lines), keep exactly the same line breaks in the Bangla text: one source line becomes one Bangla line, with no merging.\n'
  +(SIMPLEBN?SIMPLE_TXT+'\n':'')
++(ls.get('gqual')==='1'?QUAL_TXT+'\n':'')
 +(strictNext?'STRICT MODE: a previous attempt omitted part of the text. Translate EVERY sentence, including analogies, examples and comparisons; do not summarise, compress or skip anything.\n':'')
 +(REFM?'REFINE MODE: each paragraph also has a "draft", a machine translation in which the approved glossary terms are already in place. The source text is the authority and the draft is only your starting point. Produce the FINAL Bangla: correct every mistranslation, wrong term, omission or addition; repair broken sentence structure and unclear pronoun references; and polish the wording until it reads as elegant, natural Bangla written by a skilled human translator, never like machine output. Keep every term from ALWAYS USE THESE TRANSLATIONS exactly in its listed Bangla form. Only if a draft is ALREADY fully accurate AND already reads as natural, elegant Bangla, return exactly "=" as its t and omit its w (this saves time). When in doubt, return the improved text, never "=".\n':'')+'\nOUTPUT: one JSON object only, with keys:\n'
  +'"translations": array of objects {"i":number,"t":"Bangla text"}, one for EVERY input paragraph i (1 to N, where N is the number of input paragraphs), nothing skipped or merged. Add to each object "w": up to '+WMAP+' pairs [Bangla word exactly as written in your t, the exact English word or short phrase it translates from that source paragraph] for the important content words (nouns, verbs, adjectives, terms); skip function words.\n'
@@ -1884,7 +2248,7 @@ function plainChatPrompt(idx,pr,TT){
  if(!/\{\{PARAGRAPHS\}\}/.test(tpl))o+='\n\n'+body;
  return o;
 }
-function chatPrompt(idx){let o=chatPrompt0(idx);if(SIMPLEBN&&!o.includes('SIMPLER NATURAL BANGLA MODE'))o=SIMPLE_TXT+'\n\n'+o;if(ls.get('gcb')==='1'&&ls.get('gplain')!=='0')o+='\n\nPut your whole reply inside ONE single code block, so it can be copied with one tap.';return o}
+function chatPrompt(idx){let o=chatPrompt0(idx);if(SIMPLEBN&&!o.includes('SIMPLER NATURAL BANGLA MODE'))o=SIMPLE_TXT+'\n\n'+o;if(ls.get('gcb')==='1'&&ls.get('gplain')!=='0')o+='\n\nPut your whole reply inside ONE single code block, so it can be copied with one tap.';if(idx.some(k=>String(paras[k]||'').indexOf('\n')>=0))o='NOTE: some source paragraphs are verse, lists or lines of a poem: several lines inside ONE paragraph (single line breaks, no blank line). Keep each such paragraph as ONE paragraph with exactly the same number of lines: one source line becomes one Bangla line, no merging, and no blank line between them.\n\n'+o;if(ls.get('gqual')==='1'&&!o.includes('QUALITY MODE'))o=QUAL_TXT+'\n\n'+o;return o}
 function chatPrompt0(idx){
  // ChatGPT-র জন্য সংকেত (⟦G0⟧) নয়: সাধারণ মূল লেখা + শব্দকোষের শব্দের আলাদা তালিকা
  const pr=idx.map(k=>({t:paras[k],toks:[]}));
@@ -2203,6 +2567,7 @@ function applyGpt(txt,auto){
   return false;
  }
  gptJob=null;gbar(false);sheet.style.display='none';
+ ttsAfterGpt(jKey,jPos,pi.list.map(x=>x.idx));
  toast('✅ ChatGPT-র '+ok+'টি অনুবাদ সেভ হয়েছে। বাকি থাকলে 💬 আবার চাপুন',5000);
  if(book){const tp=translateAll();if(jKey===key&&jPos===pos&&RS.autolock!==false&&tp&&tp.then)tp.then(()=>lockPageNow(false)).catch(()=>{})}
  return true;
@@ -2360,7 +2725,7 @@ function ugUi(){
  $('#ugn').textContent='🔒 পাতা যেগুলো উন্নত করা যাবে: '+ugCount().length+'টি';
  $('#ugo').onclick=upgradeSoftPages;$('#ugs').onclick=()=>{ugStop=true};
 }
-$('#bOff').onclick=()=>{
+function openOffline(){
  sheet.style.display='flex';
  out.innerHTML='<div>ইন্টারনেট থাকতে এটা চালান। পুরো বই আগে থেকে অনুবাদ হয়ে ফোনে জমা থাকবে, পরে ইন্টারনেট ছাড়াই পড়তে পারবেন। শুরু করে এই প্যানেল বন্ধ করে নিশ্চিন্তে বই পড়তে পারেন, কাজ পেছনে চলবে, ওপরের ছোট লাইনে অগ্রগতি দেখাবে। স্ক্রিন বন্ধ না হতে দেওয়ার চেষ্টা করা হয়, কিন্তু অন্য অ্যাপে চলে গেলে ফোন কাজ থামিয়ে দিতে পারে। থামালে বা কোটা শেষ হলে পরে ⬇ চাপলে শেষবার যেখানে থেমেছিল সেখান থেকে এগোবে।</div><div style="margin-top:8px">শুরুর পাতা: <input class="gi" id="pfrom" type="number" min="1" style="width:100px;display:inline-block"> থেকে শেষ পর্যন্ত (ডিফল্ট: শেষবার যেখানে থেমেছিল, না থাকলে আপনি এখন যে পাতায়)</div><div style="margin-top:8px"><select class="gi" id="lkm"><option value="two">🅲 দুই-স্তর: পাতা-লক (Google/শব্দকোষ হলেও) + AI-অনুচ্ছেদ পাকা-লক (প্রস্তাবিত)</option><option value="q">🅳 গুণমান-ক্রম: 🅲-র সব সুবিধা + ভালো অনুবাদ কখনো খারাপ দিয়ে বদলায় না + ❄ জমানো ও ✨ AI আলাদা সূচক</option><option value="ai">লক-নিয়ম 🅰 AI-ই চূড়ান্ত: শুধু AI-র অনুবাদ লক হয়, Google/শব্দকোষের অংশ খোলা থাকে</option><option value="all">লক-নিয়ম 🅱 সব লক: Google হলেও লক হয় (আগের নিয়ম)</option></select></div><button class="p" id="ps" style="margin-top:8px">⬇ শুরু করুন</button> <button id="pt">থামান</button><div id="pp" style="margin-top:8px"></div>';
  {const pp0=prePtr();$('#pfrom').value=pp0?pp0+1:pos+1;
@@ -2373,7 +2738,7 @@ let wl=null,preBusy=false;
 async function wlOn(){try{if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 function wlOff(){try{wl&&wl.release()}catch(e){}wl=null}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&preBusy)wlOn()});
-function preUi(t,pct){$('#pbar').style.display=preBusy?'flex':'none';$('#pbt').textContent=t;$('#bOff').textContent=preBusy?'⬇ '+(pct!=null?pct+'%':'চলছে'):'⬇ অফলাইন'}
+function preUi(t,pct){$('#pbar').style.display=preBusy?'flex':'none';$('#pbt').textContent=t;{const ob=$('#goff');if(ob)ob.textContent=preBusy?'⬇ অফলাইন চলছে '+(pct!=null?pct+'%':''):'⬇ অফলাইন ডাউনলোড (পুরো বই আগে থেকে অনুবাদ)'}}
 $('#pbx').onclick=()=>{preStop=true};
 
 // ===== v5.4: অফলাইন ডাউনলোড — অনুচ্ছেদ-লক + থামা জায়গা থেকে আবার শুরু =====
@@ -2400,11 +2765,12 @@ async function preAI(i0){
  const pp=$('#pp')||document.createElement('div');preStop=false;let i=i0||0;
  while(i<total&&!preStop){
   const pend=[],pgs=[];let n=0,j=i;
-   while(j<total&&n<8000&&j<i+12){let ps;try{ps=await book.get(j)}catch(e){ps=[]}pgs.push({p:j,ps});pend.push(...ps);n+=ps.join('').length;j++}
+  const LIM=/^pos:web:/.test(key)?3000:8000;
+   while(j<total&&n<LIM&&j<i+12){let ps;try{ps=await book.get(j)}catch(e){ps=[]}pgs.push({p:j,ps});pend.push(...ps);n+=ps.join('').length;j++}
   pp.textContent='AI অনুবাদ হচ্ছে… পাতা '+(i+1)+'–'+j+' / '+total;preUi('⬇ AI অনুবাদ… পাতা '+(i+1)+'–'+j+'/'+total,Math.round(j/total*100));ls.set('pre:'+key,String(i));
   const c0=aiCalls;
   try{
-   const o=await gemTr(pend,9000,2);
+   const o=await gemTr(pend,LIM+1000,2);
     for(const pg of pgs){try{await lockPageCore(key,pg.p,pg.ps,pg.ps.map(()=>''),new Set(pg.ps.map((_,k)=>k)))}catch(e){}}
     try{await prefetchWords(o.filter(x=>x))}catch(e){}
    try{const ew=[...new Set(pend.filter(p=>lat(p)>bn(p)).flatMap(p=>contentWords(p).map(w=>w.toLowerCase())))];if(ew.length)await bnOf(ew)}catch(e){}
@@ -2477,7 +2843,7 @@ async function preRunInner(i0){
 }
 $('#bGl').onclick=()=>{
  sheet.style.display='flex';
- out.innerHTML='<div>যে শব্দ ইংরেজিতেই রাখতে চান, প্রতি লাইনে একটা লিখুন। নিজের বাংলা অর্থ দিতে চাইলে <b>শব্দ = বাংলা</b> লিখুন।</div><textarea id="gt" rows="6"></textarea>'
+ out.innerHTML='<div style="margin-bottom:10px"><button class="p" id="goff">⬇ অফলাইন ডাউনলোড (পুরো বই আগে থেকে অনুবাদ)</button></div><div>যে শব্দ ইংরেজিতেই রাখতে চান, প্রতি লাইনে একটা লিখুন। নিজের বাংলা অর্থ দিতে চাইলে <b>শব্দ = বাংলা</b> লিখুন।</div><textarea id="gt" rows="6"></textarea>'
  +'<div style="margin-top:8px"><b>🤖 Gemini AI (ঐচ্ছিক, ফ্রি)</b><br>key থাকলে AI পুরো বইয়ের বিষয়, সুর আর আগের পাতার অনুবাদ মনে রেখে অনুবাদ করবে এবং কোন শব্দ ইংরেজি থাকবে নিজে ঠিক করে সব পাতায় একই রাখবে। বইয়ের বিষয় লিখে দিলে অনুবাদ আরও ভালো হয়। key এখানে aistudio.google.com/apikey থেকে ফ্রি পাওয়া যায়, শুধু আপনার ফোনেই থাকে।</div>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="bo"> মূল লেখা লুকিয়ে শুধু বাংলা দেখান (অনুচ্ছেদের শেষে “মূল” বোতাম চাপলে মূল আসবে)</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="br"> বাংলা শব্দের পাশে প্রথমবার ইংরেজি বন্ধনীতে দেখান</label>'
@@ -2497,7 +2863,7 @@ $('#bGl').onclick=()=>{
  +'<input class="gi" id="oau" placeholder="ChatGPT/অন্য সার্ভিসের ঠিকানা (যেমন https://api.openai.com/v1)">'
  +'<input class="gi" id="oak" type="password" placeholder="সেই সার্ভিসের API key" autocomplete="off">'
  +'<input class="gi" id="oam" placeholder="মডেলের নাম (সার্ভিসের সাইট দেখে লিখুন)">'
- +'<div style="margin-top:10px"><b>📥 আগের সংস্করণ থেকে ডেটা আনুন</b><br><span style="font-size:13px;color:var(--mut)">V7 আলাদা জায়গায় ডেটা রাখে, তাই V6, V5 বা V4-এর বই, পড়ার জায়গা, লক, শব্দকোষ, সেটিং ও API key এখানে নেই। নিচের বোতাম সেগুলো এখানে <b>কপি</b> করে (আগের অ্যাপ অক্ষত থাকে)। একই ঠিকানার (github.io) অ্যাপ থেকেই আনা যায়। সেটিং, key ও শব্দকোষ আগের মান দিয়ে বদলে যাবে, বই ও অনুবাদ শুধু যেগুলো V7-এ নেই সেগুলোই যোগ হবে। সাধারণত V6 থেকে আনলেই চলবে (V6-এ আগের ডেটা আনা থাকলে সেটাও আসবে)। ফুটনোট আছে এমন পাতার অনুবাদ নতুন করে হতে পারে।</span></div><button class="p" id="mig6">📥 V6 থেকে কপি করুন</button> <button id="mig5">📥 V5 থেকে কপি করুন</button> <button id="mig4">📥 V4 থেকে কপি করুন</button><div id="mig4m" style="font-size:13px;margin-top:4px;white-space:pre-wrap"></div>'
+ +'<div style="margin-top:10px"><b>📥 আগের সংস্করণ থেকে ডেটা আনুন</b><br><span style="font-size:13px;color:var(--mut)">V7 আলাদা জায়গায় ডেটা রাখে, তাই V6, V5 বা V4-এর বই, পড়ার জায়গা, লক, শব্দকোষ, সেটিং ও API key এখানে আনতে চাইলে নিচের বোতাম সেগুলো এখানে <b>কপি</b> করে (আগের অ্যাপ অক্ষত থাকে)। একই ঠিকানার (github.io) অ্যাপ থেকেই আনা যায়। সেটিং, key ও শব্দকোষ আগের মান দিয়ে বদলে যাবে, বই ও অনুবাদ শুধু যেগুলো এখানে নেই সেগুলোই যোগ হবে। আপনার চলতি অ্যাপ V4 হলে <b>V4 থেকে</b> আনলেই সব আসবে। ফুটনোট আছে বা অনুচ্ছেদ-গঠন বদলেছে এমন পাতার অনুবাদ নতুন করে হতে পারে।</span></div><button class="p" id="mig6">📥 V6 থেকে কপি করুন</button> <button id="mig5">📥 V5 থেকে কপি করুন</button> <button id="mig4">📥 V4 থেকে কপি করুন</button><div id="mig4m" style="font-size:13px;margin-top:4px;white-space:pre-wrap"></div>'
 +'<div style="margin-top:10px"><b>🛟 বিকল্প AI (Gemini না চললে নিজে থেকে এটা চলবে)</b><br><span style="font-size:13px;color:var(--mut)">প্রথম পছন্দ সবসময় ওপরের AI (Gemini)। সেটা ব্যর্থ হলে, নেট বা সার্ভারে সমস্যা হলে বা কোটা শেষ হলে এই key দিয়ে একই কাজ হবে। যেকোনো OpenAI-সামঞ্জস্যপূর্ণ সার্ভিস চলে, যেমন Groq, OpenRouter, Mistral, Cerebras।</span></div>'
 +'<label style="display:block;margin:6px 0"><input type="checkbox" id="g2on"> বিকল্প AI চালু</label>'
 +'<select class="gi" id="g2p"><option value="">সার্ভিস বেছে নিন (ঠিকানা ও মডেল বসে যাবে)</option><option value="groq">Groq (ফ্রি, দ্রুত)</option><option value="or">OpenRouter (ফ্রি মডেল আছে)</option><option value="mi">Mistral (ফ্রি mode)</option><option value="ce">Cerebras (ফ্রি)</option><option value="x">অন্য (নিজে লিখব)</option></select>'
@@ -2520,6 +2886,7 @@ $('#bGl').onclick=()=>{
 +'<select class="gi" id="ocrt"><option value="70">অস্পষ্ট ধরার মাত্রা: কড়া (বেশি অংশ ছবি হবে)</option><option value="60">অস্পষ্ট ধরার মাত্রা: মাঝারি</option><option value="45">অস্পষ্ট ধরার মাত্রা: ঢিলা</option></select>'
 +'<input class="gi" id="gtp" placeholder="বইয়ের বিষয় (যেমন: ট্রেডিং, মনোবিজ্ঞান)">'
 +'<label style="display:block;margin:6px 0"><input type="checkbox" id="simp"> 🪶 <b>আরও সহজ ও স্বাভাবিক বাংলা</b> (তিব্বতি বৌদ্ধ দর্শন, বেদান্ত, বিজ্ঞানের বইয়ে: ছোট বাক্য, সহজ শব্দ, ভারী সংস্কৃতঘেঁষা বা আক্ষরিক বাংলা নয়; কিন্তু দর্শনের অর্থ ও ভাব অক্ষুণ্ণ থাকে। AI আর ChatGPT দুটোতেই কাজ করে, Google-এ নয়। শুধু নতুন অনুবাদে কাজ করে, আগের জমা অনুবাদ বদলায় না)</label>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="gqual"> 🔬 পরীক্ষামূলক: মান-উন্নত অনুবাদ নির্দেশনা (AI ও ChatGPT দুটোতেই প্রম্পটে কয়েক লাইন যোগ হয়: অর্থ-বিশ্বস্ততা, পরিভাষায় ধারাবাহিকতা, নিজে যাচাই। ডিফল্ট বন্ধ, আগের জমা অনুবাদ বদলায় না)</label>'
  +'<div style="margin-top:8px"><b>📜 অনুবাদের নির্দেশনা (AI-কে দেওয়া প্রম্পট)</b><br>Gemini, Claude ও ChatGPT-র সব অনুবাদে এটা যোগ হয়। Google Translate-এ প্রম্পট দেওয়া যায় না, সেখানে নিচের প্রিসেট পরিভাষা কাজ করে।</div>'
  +'<textarea class="gi" id="cust" rows="8"></textarea>'
  +'<button id="custd">ডিফল্ট (দর্শন) ফিরিয়ে আনুন</button> <button id="custc">খালি করুন</button> <button id="presetb">🕉 দর্শন পরিভাষা প্রিসেট যোগ</button>'
@@ -2598,7 +2965,7 @@ $('#bGl').onclick=()=>{
  $('#pgre').onclick=async()=>{let kept=0;for(const p of paras){const k=pk(p),k2='mp:'+hk(p);if(await pget(k2)!=null){kept++;continue}if(QR&&(await pget(k))!=null){kept++;continue}pmem.delete(k);kvDel(k);pmem.delete(k2);kvDel(k2)}plDelete(key,pos);toast('এই পাতার জমা অনুবাদ ও পাতা-লক মুছেছে'+(kept?(QR?' (AI/ChatGPT-র ভালো ':' (ChatGPT-র লক করা ')+kept+'টি অনুচ্ছেদ রাখা হয়েছে; ওটা খুলতে অনুচ্ছেদের মেনুতে আবার অনুবাদ চাপুন)':'')+', নতুন করে হচ্ছে',5000);sheet.style.display='none';if(book)translateAll()};
  $('#vbump').onclick=()=>{gver++;ls.set('gver',String(gver));toast('পরের অনুবাদ থেকে AI সবকিছু নতুন করে করবে (আগের জমা বাদ)',5000)};
  $('#bpr').onclick=()=>{bookCtx={profile:'',terms:{}};glRe=null;if(key)kvSet('bc:'+key,bookCtx);bpShow();toast('প্রোফাইল রিসেট হয়েছে')};
- $('#glu').value=glu;$('#glauto2').checked=glAuto2;$('#glrev').checked=glRev;if($('#simp')){$('#simp').checked=SIMPLEBN;$('#simp').onchange=e=>{SIMPLEBN=e.target.checked;ls.set('simple',SIMPLEBN?'1':'0');toast(SIMPLEBN?'🪶 সহজ বাংলা চালু (নতুন অনুবাদ থেকে)':'🪶 সহজ বাংলা বন্ধ',3000)}}if($('#gplain')){
+ $('#glu').value=glu;$('#goff').onclick=openOffline;$('#glauto2').checked=glAuto2;$('#glrev').checked=glRev;if($('#simp')){$('#simp').checked=SIMPLEBN;$('#simp').onchange=e=>{SIMPLEBN=e.target.checked;ls.set('simple',SIMPLEBN?'1':'0');toast(SIMPLEBN?'🪶 সহজ বাংলা চালু (নতুন অনুবাদ থেকে)':'🪶 সহজ বাংলা বন্ধ',3000)}}if($('#gqual')){$('#gqual').checked=ls.get('gqual')==='1';$('#gqual').onchange=e=>{ls.set('gqual',e.target.checked?'1':'0');toast(e.target.checked?'🔬 মান-উন্নত নির্দেশনা চালু (নতুন অনুবাদ থেকে)':'🔬 মান-উন্নত নির্দেশনা বন্ধ',3000)}}if($('#gplain')){
  $('#gplain').checked=ls.get('gplain')!=='0';$('#gplain').onchange=e=>ls.set('gplain',e.target.checked?'1':'0');
  $('#glong').checked=ls.get('glong')!=='0';$('#glong').onchange=e=>ls.set('glong',e.target.checked?'1':'0');$('#gall').checked=ls.get('gall')==='1';$('#gall').onchange=e=>ls.set('gall',e.target.checked?'1':'0');$('#gnai').checked=ls.get('gnai')!=='0';$('#gnai').onchange=e=>ls.set('gnai',e.target.checked?'1':'0');$('#gfm').checked=ls.get('gfm')!=='0';$('#gfm').onchange=e=>ls.set('gfm',e.target.checked?'1':'0');$('#gsm').checked=ls.get('gsm')!=='0';$('#gsm').onchange=e=>ls.set('gsm',e.target.checked?'1':'0');$('#gcb').checked=ls.get('gcb')==='1';$('#gcb').onchange=e=>ls.set('gcb',e.target.checked?'1':'0');
  $('#gedit').checked=ls.get('gedit')==='1';$('#gedit').onchange=e=>ls.set('gedit',e.target.checked?'1':'0');
@@ -2713,9 +3080,9 @@ function openTools(){
  sheet.style.display='flex';
  out.innerHTML=`<b>☰ বই-সরঞ্জাম</b><div class="tg" style="margin-top:6px">
  <button id="tsr">🔍 বইয়ে খুঁজুন</button><button id="ttc">📑 সূচিপত্র</button><button id="tbm">🔖 বুকমার্ক</button><button id="thl">🖍 হাইলাইট ও নোট</button>
- <button id="ttt">🎧 শুনুন</button><button id="tgl">📚 শব্দকোষ তালিকা</button><button id="tex">📤 রপ্তানি</button><button id="til">⇆ বাক্য-পাশাপাশি: ${ilOn?'চালু':'বন্ধ'}</button><button id="trs">Aa পড়ার ধরন</button><button id="tpl">🔒 পাতা লক</button><button id="tsy">🔄 সিঙ্ক রিপোর্ট</button><button id="ttr">🔎 পরিভাষা সামঞ্জস্য</button><button id="tin">📲 ইনস্টল পরীক্ষা</button></div><div style="font-size:11px;color:var(--mut);margin-top:6px">সংস্করণ ${APPV}</div>`;
+ <button id="ttt">🎧 শুনুন</button><button id="tgl">📚 শব্দকোষ তালিকা</button><button id="tex">📤 রপ্তানি</button><button id="til">⇆ বাক্য-পাশাপাশি: ${ilOn?'চালু':'বন্ধ'}</button><button id="trs">Aa পড়ার ধরন</button><button id="tpl">🔒 পাতা লক</button><button id="tsy">🔄 সিঙ্ক রিপোর্ট</button><button id="ttr">🔎 পরিভাষা সামঞ্জস্য</button><button id="tin">📲 ইনস্টল পরীক্ষা</button><button id="teta">⏱ শোনার সময়</button><button id="tlk">🔗 লিংক থেকে বই</button><button id="tpt">📝 লেখা পেস্ট করে বই</button></div><div style="font-size:11px;color:var(--mut);margin-top:6px">সংস্করণ ${APPV}</div>`;
  $('#tsr').onclick=openSearch;$('#ttc').onclick=openTOC;$('#tbm').onclick=openBM;$('#thl').onclick=openHL;$('#ttt').onclick=()=>{sheet.style.display='none';ttsStart(0)};
- $('#tgl').onclick=()=>openGL();$('#tex').onclick=openExport;$('#trs').onclick=openRS;$('#tpl').onclick=openPL;$('#tsy').onclick=openSync;$('#ttr').onclick=openTR;$('#tin').onclick=openInstall;
+ $('#tgl').onclick=()=>openGL();$('#tex').onclick=openExport;$('#trs').onclick=openRS;$('#tpl').onclick=openPL;$('#tsy').onclick=openSync;$('#ttr').onclick=openTR;$('#tin').onclick=openInstall;$('#teta').onclick=ttsEtaSheet;$('#tlk').onclick=()=>askLink();$('#tpt').onclick=()=>askPaste();
  $('#til').onclick=()=>{setIL(!ilOn);openTools()};
 }
 $('#sm').onclick=openRS;$('#lg').onclick=openTools;
@@ -2875,33 +3242,268 @@ function openHL(){
 }
 
 // ---- শোনা (TTS)
-let ttsOn=false,ttsI=0,ttsRate=+(ls.get('ttsr')||1),ttsAuto=ls.get('ttsa')==='1',ttsPaused=false;
+let ttsOn=false,ttsI=0,ttsRate=+(ls.get('ttsr')||1),ttsAuto=ls.get('ttsa')==='1',ttsPaused=false,ttsHeld=null;
+let ttsPitch=+(ls.get('ttsp')||1),ttsGapLv=+(ls.get('ttsg')||1),ttsEn=ls.get('ttse')!=='0',ttsBr=ls.get('ttsbr')!=='0',ttsNW=ls.get('ttsnw')!=='0',ttsPunc=ls.get('ttspn')!=='0',ttsHl=ls.get('ttshl')||'sw',ttsExact=ls.get('ttsex')==='1',ttsGapCustom=(()=>{try{const o=JSON.parse(ls.get('ttsgp')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),ttsCur=null,ttsRatio=(+ls.get('ttsratio')||1),ttsCps1=(+ls.get('ttscps')||14),ttsLat=0,ttsCalN=0,ttsLens={},ttsEtaT=null,ttsMeasuring=false,ttsMeasProg='',ttsHum=ls.get('ttshm')!=='0',ttsGen=0,ttsKeep=[],ttsSetOpen=false;
+const ttsVoices=()=>{try{return speechSynthesis.getVoices()||[]}catch(e){return[]}};
+function ttsScore(v){
+ let s=0;const n=(v.name||'')+' '+(v.voiceURI||'');
+ if(/neural|natural|online|wavenet|studio|enhanced|premium/i.test(n))s+=4;
+ if(v.localService===false||/network/i.test(n))s+=2;
+ const l=String(v.lang||'').replace('_','-').toLowerCase();
+ if(l==='bn-in'&&reg==='wb')s+=1;if(l==='bn-bd'&&reg!=='wb')s+=1;
+ return s;
+}
+function ttsBn(){
+ const all=ttsVoices().filter(v=>/^bn/i.test(v.lang)),sel=ls.get('ttsv');
+ if(sel){const f=all.find(v=>v.voiceURI===sel);if(f)return f}
+ return all.slice().sort((a,b)=>ttsScore(b)-ttsScore(a))[0]||null;
+}
+function ttsEnV(){
+ const all=ttsVoices().filter(v=>/^en/i.test(v.lang));
+ for(const p of ['en-in','en-gb','en-us']){const f=all.find(v=>String(v.lang).replace('_','-').toLowerCase()===p);if(f)return f}
+ return all[0]||null;
+}
+const BNDIG='০১২৩৪৫৬৭৮৯';
+// ---- সংখ্যা → বাংলা কথা (ফোনের ভয়েসের ভরসায় না থেকে নিজেই) ----
+const BN99='শূন্য,এক,দুই,তিন,চার,পাঁচ,ছয়,সাত,আট,নয়,দশ,এগারো,বারো,তেরো,চৌদ্দ,পনেরো,ষোলো,সতেরো,আঠারো,ঊনিশ,বিশ,একুশ,বাইশ,তেইশ,চব্বিশ,পঁচিশ,ছাব্বিশ,সাতাশ,আটাশ,ঊনত্রিশ,ত্রিশ,একত্রিশ,বত্রিশ,তেত্রিশ,চৌত্রিশ,পঁয়ত্রিশ,ছত্রিশ,সাঁইত্রিশ,আটত্রিশ,ঊনচল্লিশ,চল্লিশ,একচল্লিশ,বিয়াল্লিশ,তেতাল্লিশ,চুয়াল্লিশ,পঁয়তাল্লিশ,ছেচল্লিশ,সাতচল্লিশ,আটচল্লিশ,ঊনপঞ্চাশ,পঞ্চাশ,একান্ন,বাহান্ন,তিপ্পান্ন,চুয়ান্ন,পঞ্চান্ন,ছাপ্পান্ন,সাতান্ন,আটান্ন,ঊনষাট,ষাট,একষট্টি,বাষট্টি,তেষট্টি,চৌষট্টি,পঁয়ষট্টি,ছেষট্টি,সাতষট্টি,আটষট্টি,ঊনসত্তর,সত্তর,একাত্তর,বাহাত্তর,তিয়াত্তর,চুয়াত্তর,পঁচাত্তর,ছিয়াত্তর,সাতাত্তর,আটাত্তর,ঊনআশি,আশি,একাশি,বিরাশি,তিরাশি,চুরাশি,পঁচাশি,ছিয়াশি,সাতাশি,আটাশি,ঊননব্বই,নব্বই,একানব্বই,বিরানব্বই,তিরানব্বই,চুরানব্বই,পঁচানব্বই,ছিয়ানব্বই,সাতানব্বই,আটানব্বই,নিরানব্বই'.split(',');
+const BNH=['','একশো','দুইশো','তিনশো','চারশো','পাঁচশো','ছয়শো','সাতশো','আটশো','নয়শো'];
+function bnNum(n){
+ if(n<100)return BN99[n];
+ if(n<1000){const h=Math.floor(n/100),r=n%100;return BNH[h]+(r?' '+BN99[r]:'')}
+ if(n<100000){const th=Math.floor(n/1000),r=n%1000;return BN99[th]+' হাজার'+(r?' '+bnNum(r):'')}
+ if(n<10000000){const l=Math.floor(n/100000),r=n%100000;return BN99[l]+' লাখ'+(r?' '+bnNum(r):'')}
+ if(n<1000000000){const c=Math.floor(n/10000000),r=n%10000000;return (c<100?BN99[c]:bnNum(c))+' কোটি'+(r?' '+bnNum(r):'')}
+ return null;
+}
+function bnYear(n){
+ if(n>=1100&&n<=1999){const h=Math.floor(n/100),r=n%100;return BN99[h]+'শো'+(r?' '+BN99[r]:'')}
+ if(n>=2000&&n<=2099){const r=n%100;return 'দুই হাজার'+(r?' '+BN99[r]:'')}
+ return null;
+}
+function ttsNumbers(t){
+ const dg=x=>x.replace(/[০-৯]/g,c=>String(BNDIG.indexOf(c)));
+ t=t.replace(/(?<![A-Za-z]\s?)(?<![\d০-৯.,])([\d০-৯]{1,3}(?:,[\d০-৯]{2,3})+)(?![\d০-৯A-Za-z])/g,(m,x)=>{const n=+dg(x).replace(/,/g,'');const w=bnNum(n);return w||m});
+ t=t.replace(/(?<![A-Za-z]\s?)(?<![\d০-৯.,])([\d০-৯]{1,9})(?:\.([\d০-৯]{1,6}))?(?![\d০-৯A-Za-z])/g,(m,i,f)=>{
+  const ds=dg(i),n=+ds;let w;
+  if(!f&&ds.length===4&&!/^0/.test(ds))w=bnYear(n)||bnNum(n);else w=bnNum(n);
+  if(w==null)return m;
+  if(f)w+=' দশমিক '+dg(f).split('').map(c=>BN99[+c]).join(' ');
+  return w;
+ });
+ return t;
+}
+// ---- আমার উচ্চারণ-তালিকা: বাংলা শব্দ/বাক্যাংশের জায়গায় ইংরেজি পড়া ----
+const ttsSubs=()=>{try{const a=JSON.parse(ls.get('ttssub')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const ttsSubSave=a=>ls.set('ttssub',JSON.stringify(a.slice(0,300)));
+function ttsApplySubs(t){
+ ttsSubs().slice().sort((x,y)=>y.bn.length-x.bn.length).forEach(s=>{
+  if(!s.bn||!s.en)return;
+  const re=new RegExp(s.bn.trim().split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'),'g');
+  t=t.replace(re,' '+s.en+' ');
+ });
+ return t;
+}
+function ttsClean(t){
+ t=ttsApplySubs(String(t||''));
+ t=t.replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g,'').replace(/\[\d{1,3}\]/g,'');
+ if(ttsBr)t=t.replace(/\s*[\(\[][^\)\]\u0980-\u09FF]*[A-Za-z][^\)\]\u0980-\u09FF]*[\)\]]/g,'');
+ t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,' — ').replace(/\.{3}|…/g,'… ');
+ t=t.replace(/৳\s*([\d০-৯]+(?:[.,][\d০-৯]+)*)/g,'$1 টাকা').replace(/\$\s*([\d০-৯]+(?:[.,][\d০-৯]+)*)/g,'$1 ডলার').replace(/°\s*C\b/g,' ডিগ্রি সেলসিয়াস').replace(/°\s*F\b/g,' ডিগ্রি ফারেনহাইট').replace(/\bi\.e\.?/gi,'অর্থাৎ').replace(/\be\.g\.?/gi,'যেমন').replace(/\betc\./gi,'ইত্যাদি।').replace(/\bvs\.?\s/gi,'বনাম ');
+ if(ttsNW)t=ttsNumbers(t);
+ return t.replace(/\s+/g,' ').trim();
+}
+// ইঞ্জিন প্রতিটি টুকরো শুরু করতে যত দেরি করে, সেটা মেপে টুকরোর আকার আর বিরতি নিজে ঠিক করা
+function ttsLatNote(x){if(x>=0&&x<3)ttsLat=ttsLat?ttsLat*0.8+x*0.2:x}
+const ttsMinClause=()=>ttsLat>0.5?50:ttsLat>0.3?30:ttsLat>0.15?14:5;
+function ttsCal(r,ts,t0,len,rate){
+ if(r.en||len<25)return;
+ const dur=(performance.now()-(ts||t0))/1000;
+ if(dur<0.4)return;
+ const cps=len/(dur*Math.max(0.3,rate));
+ if(cps<5||cps>45)return;
+ ttsCps1=ttsCps1*0.9+cps*0.1;ttsCalN++;
+ if(ttsCalN%15===0)ls.set('ttscps',String(ttsCps1.toFixed(2)));
+}
+const TTS_MK={',':'c','،':'c',';':'s',':':'o','—':'d','–':'d','…':'e','।':'f','.':'f','?':'q','؟':'q','!':'x'};
+const TTS_GAP={c:[90,160,250],s:[200,320,480],o:[220,360,520],d:[150,260,380],e:[400,650,900],f:[260,420,650],q:[300,480,700],x:[260,420,650],n:[40,90,150],p:[500,900,1400]};
+const TTS_PT={c:0.015,s:0,o:0.02,d:0.01,e:-0.02,f:-0.05,q:0.09,x:0.06,n:0};
+const TTS_RT={c:1,s:1,o:0.97,d:1,e:0.94,f:0.97,q:0.98,x:1.04,n:1};
+function ttsChunks(t){
+ t=t.replace(/([\d০-৯])\.([\d০-৯])/g,'$1\u0001$2');
+ const out=[];
+ let sIdx=-1;
+ (t.match(/[^।.!?\n]+[।.!?]*/g)||[t]).forEach(sent=>{
+  sent=sent.trim();if(!sent)return;
+  sIdx++;const si=sIdx;
+  const em=(sent.match(/[।.!?]+$/)||[''])[0],body=em?sent.slice(0,sent.length-em.length):sent;
+  const endMk=em?(TTS_MK[em.slice(-1)]||'f'):'n';
+  let parts=[];
+  if(ttsPunc){
+   const re=/([^,;:—–…،]+)([,;:—–…،]*)/g;let m;
+   while((m=re.exec(body))){const x=m[1].trim();if(x)parts.push({t:x,mk:m[2]?(TTS_MK[m[2][0]]||'c'):'n'})}
+  }else{const x=body.trim();if(x)parts.push({t:x,mk:'n'})}
+  if(!parts.length)return;
+  const mg=[],MC=ttsMinClause();
+  parts.forEach(p=>{
+   if(mg.length&&mg[mg.length-1].t.length<MC){const q=mg[mg.length-1];q.t+=' '+p.t;q.mk=p.mk}else mg.push({t:p.t,mk:p.mk});
+  });
+  if(mg.length>1&&mg[mg.length-1].t.length<MC){const l=mg.pop();mg[mg.length-1].t+=' '+l.t;mg[mg.length-1].mk=l.mk}
+  mg.forEach((p,i)=>{const last=i===mg.length-1;out.push({t:p.t,mk:last?endMk:p.mk,i,n:mg.length,si,keep:last&&/[?!]/.test(em)?em.slice(-1):''})});
+ });
+ const f=[];
+ out.forEach(o=>{
+  let x=o.t;
+  while(x.length>220){let k=x.lastIndexOf(' ',200);if(k<80)k=200;f.push({...o,t:x.slice(0,k).trim(),mk:'n',keep:''});x=x.slice(k).trim()}
+  f.push({...o,t:x});
+ });
+ return f.filter(o=>o.t);
+}
+function ttsRuns(s){
+ if(!ttsEn||!ttsEnV())return[{t:s,en:false}];
+ const parts=s.split(/([A-Za-z][A-Za-z0-9'\u2019\-]*(?:[\s,.\-]+[A-Za-z][A-Za-z0-9'\u2019\-]*)*)/),r=[];
+ parts.forEach((p,i)=>{if(p&&p.trim())r.push({t:p,en:i%2===1})});
+ return r.length?r:[{t:s,en:false}];
+}
+const ttsJit=a=>ttsHum?(Math.random()*2-1)*a:0;
+function ttsPros(c,hd){
+ // যতিচিহ্ন ভেদে আলাদা সুর: কমায় সুর হালকা ওপরে ধরা, দাঁড়িতে নামা, প্রশ্নে ওঠা, বিস্ময়ে জোর; বাক্যে এগোলে সুর ক্রমে একটু নামে
+ let rate=ttsRate,pitch=ttsPitch;
+ if(ttsHum){
+  const decl=Math.min(0.05,0.012*(c.i||0));
+  rate*=(TTS_RT[c.mk]||1)*(1+ttsJit(0.025))*(c.t.length<18?0.95:(c.t.length>90?1.03:1))*(hd?0.92:1);
+  pitch*=1+(TTS_PT[c.mk]||0)-decl+((c.i||0)===0?0.015:0)+(hd?0.04:0)+ttsJit(0.012);
+ }
+ return{rate:Math.max(0.5,Math.min(2,rate)),pitch:Math.max(0.6,Math.min(1.4,pitch))};
+}
+const ttsBaseGap=mk=>{
+ const c=ttsGapCustom[mk];
+ if(c!=null&&c!==''&&isFinite(+c))return Math.max(0,+c);
+ return (TTS_GAP[mk]||TTS_GAP.n)[Math.max(0,Math.min(2,ttsGapLv))];
+};
+const ttsGapMs=(mk,hd,prevLen)=>{
+ let g=ttsBaseGap(mk);
+ if(ttsExact)return Math.round(g);
+ g*=(hd?1.3:1);
+ if(ttsHum){g+=Math.min(mk==='c'?60:200,(prevLen||0)*(mk==='c'?0.5:1.5));g*=1+ttsJit(0.1)}
+ return Math.round(g);
+};
+// ---- পড়ার অংশ হাইলাইট ----
+const ttsHasHL=()=>typeof CSS!=='undefined'&&CSS.highlights&&typeof Highlight!=='undefined';
+function ttsClearHL(){if(ttsHasHL()){try{CSS.highlights.delete('tts-s');CSS.highlights.delete('tts-w')}catch(e){}}ttsCur=null}
+function ttsTextMap(el){
+ const segs=[];let text='';
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){
+  if(n.parentElement&&n.parentElement.closest('.ob,.pm,.pin,.os,.note,.nx'))continue;
+  segs.push({n,start:text.length,len:n.nodeValue.length});text+=n.nodeValue;
+ }
+ return{text,segs};
+}
+function ttsMkRange(map,a,b){
+ const S=map.segs;if(!S.length||b<=a)return null;
+ let s0=null,e0=null;
+ for(const g of S){
+  if(!s0&&a<g.start+g.len)s0={n:g.n,o:Math.max(0,a-g.start)};
+  if(s0&&b<=g.start+g.len){e0={n:g.n,o:Math.max(0,b-g.start)};break}
+ }
+ if(!s0)return null;
+ if(!e0){const g=S[S.length-1];e0={n:g.n,o:g.len}}
+ try{const r=document.createRange();r.setStart(s0.n,s0.o);r.setEnd(e0.n,e0.o);return r}catch(e){return null}
+}
+function ttsRawSents(text){
+ const t=text.replace(/([\d০-৯])\.([\d০-৯])/g,'$1\u0001$2'),out=[];
+ const re=/[^।.!?\n]+[।.!?]*/g;let m;
+ while((m=re.exec(t))){
+  const lead=m[0].length-m[0].trimStart().length,tr=m[0].trim();
+  if(!tr)continue;
+  out.push({a:m.index+lead,b:m.index+lead+tr.length});
+ }
+ return out;
+}
+function ttsHighlight(ctx,c){
+ if(ttsHl==='off'||!ttsHasHL()||!ctx)return;
+ const RS=ctx.rs;if(!RS.length)return;
+ const si=ctx.sc===RS.length?c.si:Math.round(c.si*(RS.length-1)/Math.max(1,ctx.sc-1)),rs=RS[Math.max(0,Math.min(RS.length-1,si))];
+ const r=ttsMkRange(ctx.map,rs.a,rs.b);if(!r)return;
+ try{CSS.highlights.set('tts-s',new Highlight(r));CSS.highlights.delete('tts-w')}catch(e){}
+ ttsCur={ctx,rs,c};
+}
+function ttsWordHL(e,chunkText,runText,st){
+ if(ttsHl!=='sw'||!ttsHasHL()||!ttsCur)return;
+ if(e&&e.name&&e.name!=='word')return;
+ if(st.run!==runText){const i=chunkText.indexOf(runText,st.ptr||0);st.base=i<0?0:i;st.ptr=st.base+runText.length;st.run=runText}
+ const wi=chunkText.slice(0,st.base+(e.charIndex||0)).split(/\s+/).filter(Boolean).length;
+ const {ctx,rs,c}=ttsCur,seg=ctx.map.text.slice(rs.a,rs.b),ws=[];let m;const re=/\S+/g;
+ while((m=re.exec(seg)))ws.push({a:rs.a+m.index,b:rs.a+m.index+m[0].length});
+ if(!ws.length)return;
+ const frac=((c.wb||0)+wi)/Math.max(1,c.wt||1),k=Math.max(0,Math.min(ws.length-1,Math.floor(frac*ws.length)));
+ const r=ttsMkRange(ctx.map,ws[k].a,ws[k].b);if(!r)return;
+ try{CSS.highlights.set('tts-w',new Highlight(r))}catch(e2){}
+}
+function ttsSay(runs,gap,done,alive,pr,bd){
+ pr=pr||{rate:ttsRate,pitch:ttsPitch};
+ let i=0;
+ const nx=()=>{
+  if(!alive())return;
+  if(i>=runs.length){setTimeout(()=>{if(alive())done()},Math.max(0,gap-Math.round(ttsLat*1000)));return}
+  const r=runs[i++];
+  const u=new SpeechSynthesisUtterance(r.en?r.t:r.t.replace(/[0-9]/g,d=>BNDIG[+d]));
+  const v=r.en?ttsEnV():ttsBn();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=r.en?'en-IN':'bn-IN';
+  u.rate=pr.rate*(r.en?0.97:1);u.pitch=pr.pitch;
+  const t0=performance.now();let ts=0;
+  u.onstart=()=>{ts=performance.now();ttsLatNote((ts-t0)/1000)};
+  u.onend=()=>{try{ttsCal(r,ts,t0,u.text.length,pr.rate*(r.en?0.97:1))}catch(e){}nx()};u.onerror=nx;
+  if(bd&&!r.en)u.onboundary=ev=>{try{bd(ev,r.t)}catch(e){}};
+  ttsKeep.push(u);if(ttsKeep.length>6)ttsKeep.shift();
+  speechSynthesis.speak(u);
+ };
+ nx();
+}
 function ttsBar(show){
  let b=$('#ttsb');
  if(!b){
   b=document.createElement('div');b.id='ttsb';
-  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><span>গতি <input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" style="width:90px;vertical-align:middle"></span><label style="font-size:12px"><input type="checkbox" id="ttsa"> পরের পাতায় চলুক</label>';
+  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><button id="ttsx">⚙</button><input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" title="গতি" style="flex:1;min-width:70px"><button id="ttsa" title="পরের পাতায় চলুক">📄→</button><div id="ttseta" style="flex-basis:100%;font-size:12px;color:var(--mut)"></div>';
   document.body.append(b);
-  $('#ttsp').onclick=()=>{if(!('speechSynthesis' in window))return;if(ttsPaused){speechSynthesis.resume();ttsPaused=false;$('#ttsp').textContent='⏸'}else{speechSynthesis.pause();ttsPaused=true;$('#ttsp').textContent='▶'}};
-  $('#ttsn').onclick=()=>{try{speechSynthesis.cancel()}catch(e){}ttsI++;ttsPaused=false;ttsNext()};
+  $('#ttsp').onclick=()=>{
+   if(!('speechSynthesis' in window))return;
+   if(!ttsOn&&ttsHeld!=null){const h=ttsHeld;ttsHeld=null;ttsOn=true;ttsI=h;ttsPaused=false;$('#ttsp').textContent='⏸';ttsNext();return}
+   if(ttsPaused){speechSynthesis.resume();ttsPaused=false;$('#ttsp').textContent='⏸'}else{speechSynthesis.pause();ttsPaused=true;$('#ttsp').textContent='▶'}
+  };
+  $('#ttsn').onclick=()=>{ttsGen++;try{speechSynthesis.cancel()}catch(e){}ttsI++;ttsPaused=false;$('#ttsp').textContent='⏸';setTimeout(ttsNext,80)};
   $('#tts0').onclick=ttsStop;
-  $('#ttsr').onchange=()=>{ttsRate=+$('#ttsr').value;ls.set('ttsr',String(ttsRate))};
-  $('#ttsa').onchange=()=>{ttsAuto=$('#ttsa').checked;ls.set('ttsa',ttsAuto?'1':'0')};
+  $('#ttsx').onclick=ttsSettings;
+  $('#ttsr').oninput=()=>{ttsRate=+$('#ttsr').value;ttsEtaTick()};
+  $('#ttsr').onchange=()=>{ttsRate=+$('#ttsr').value;ls.set('ttsr',String(ttsRate));ttsEtaTick()};
+  $('#ttsa').onclick=()=>{ttsAuto=!ttsAuto;ls.set('ttsa',ttsAuto?'1':'0');$('#ttsa').classList.toggle('p',ttsAuto);toast(ttsAuto?'পাতা শেষ হলে নিজে পরের পাতায় যাবে':'পাতা শেষে থামবে',2500)};
  }
- $('#ttsr').value=ttsRate;$('#ttsa').checked=ttsAuto;
+ $('#ttsr').value=ttsRate;$('#ttsa').classList.toggle('p',ttsAuto);
  b.style.display=show?'flex':'none';
+ document.body.classList.toggle('ttson',!!show);
+ clearInterval(ttsEtaT);
+ if(show){ttsLensGet();ttsEtaTick();ttsEtaT=setInterval(ttsEtaTick,2500)}
+ view.style.paddingBottom=show?(b.offsetHeight+170)+'px':'';
 }
 function ttsStop(){
- ttsOn=false;ttsPaused=false;
+ ttsOn=false;ttsPaused=false;ttsHeld=null;ttsGen++;ttsClearHL();
  try{speechSynthesis.cancel()}catch(e){}
  ttsBar(false);
  view.querySelectorAll('.blk.speak').forEach(x=>x.classList.remove('speak'));
 }
 function ttsStart(from){
  if(!('speechSynthesis' in window)){toast('এই ব্রাউজারে শোনার সুবিধা নেই',5000);return}
- const vs=speechSynthesis.getVoices().filter(v=>/^bn/i.test(v.lang));
- if(!vs.length)toast('বাংলা ভয়েস পাওয়া যায়নি। ফোনের Settings → Language → Text-to-speech-এ বাংলা ইনস্টল করুন। আপাতত ফোনের ডিফল্ট ভয়েসে চেষ্টা হচ্ছে।',7000);
- ttsOn=true;ttsI=from||0;ttsBar(true);ttsNext();
+ if(!ttsVoices().some(v=>/^bn/i.test(v.lang)))toast('বাংলা ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech-এ বাংলা ইনস্টল করুন। আপাতত ফোনের ডিফল্ট ভয়েসে চেষ্টা হচ্ছে।',7000);
+ if(ls.get('tts_hint')!=='1'){ls.set('tts_hint','1');toast('যে অনুচ্ছেদে ট্যাপ করবেন, সেখান থেকে পড়া শুরু হবে',5000)}
+ ttsHeld=null;ttsOn=true;ttsI=from||0;ttsBar(true);ttsNext();
+}
+function ttsFrom(i){
+ if(!('speechSynthesis' in window))return;
+ ttsHeld=null;ttsOn=true;ttsGen++;
+ try{speechSynthesis.cancel()}catch(e){}
+ ttsI=i;ttsPaused=false;ttsBar(true);
+ const pb=$('#ttsp');if(pb)pb.textContent='⏸';
+ setTimeout(ttsNext,70);
 }
 function ttsNext(){
  if(!ttsOn)return;
@@ -2911,23 +3513,190 @@ function ttsNext(){
   ttsStop();return;
  }
  const b=blks[ttsI];
- const t=b.querySelector('.tr')?curText(b):'';
+ const t=b.querySelector('.tr')?ttsClean(curText(b)):'';
  if(!t){ttsI++;ttsNext();return}
+ const gen=++ttsGen,alive=()=>ttsOn&&gen===ttsGen,hd=b.classList.contains('hd');
  blks.forEach(x=>x.classList.remove('speak'));b.classList.add('speak');
  try{b.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
- const chunks=t.match(/[^।.!?]+[।.!?]*/g)||[t];
- const vs=speechSynthesis.getVoices().filter(v=>/^bn/i.test(v.lang));
- let k=0;
+ const chunks=ttsChunks(t);let k=0,prevLen=0;
+ let ctx=null;
+ try{
+  const trEl=b.querySelector('.tr');
+  if(trEl&&ttsHl!=='off'&&ttsHasHL()){
+   const map=ttsTextMap(trEl),acc={};
+   chunks.forEach(c=>{c.wb=acc[c.si]||0;const n=c.t.split(/\s+/).filter(Boolean).length;acc[c.si]=c.wb+n});
+   chunks.forEach(c=>{c.wt=acc[c.si]});
+   ctx={map,rs:ttsRawSents(map.text),sc:chunks.length?chunks[chunks.length-1].si+1:0};
+  }
+ }catch(e){ctx=null}
  const say=()=>{
-  if(!ttsOn)return;
-  if(k>=chunks.length){ttsI++;ttsNext();return}
-  const u=new SpeechSynthesisUtterance(chunks[k++].trim());
-  u.lang=vs[0]?vs[0].lang:'bn-IN';if(vs[0])u.voice=vs[0];u.rate=ttsRate;
-  u.onend=say;u.onerror=say;
-  speechSynthesis.speak(u);
+  if(!alive())return;
+  if(k>=chunks.length){ttsClearHL();setTimeout(()=>{if(alive()){ttsI++;ttsNext()}},ttsGapMs('p',hd,prevLen));return}
+  const c=chunks[k++],isLast=k>=chunks.length;prevLen=c.t.length;
+  c.t=c.t.replace(/\u0001/g,'.');
+  const full=c.t+(c.keep||''),st={};
+  ttsHighlight(ctx,c);
+  ttsSay(ttsRuns(full),isLast?0:ttsGapMs(c.mk,false,c.t.length),say,alive,ttsPros(c,hd),(ev,rt)=>ttsWordHL(ev,full,rt,st));
  };
  say();
 }
+// ChatGPT-তে পাঠানোর সময় শোনা থামে; অনুবাদ পেস্ট হলে ঠিক সেই জায়গা থেকে আবার চলে
+function ttsHoldForGpt(){
+ if(!ttsOn)return;
+ ttsHeld=ttsI;ttsOn=false;ttsGen++;ttsClearHL();
+ try{speechSynthesis.cancel()}catch(e){}
+ const b=$('#ttsp');if(b)b.textContent='▶';
+ toast('শোনা থামানো হয়েছে। ChatGPT-র অনুবাদ পেস্ট হলে আবার চলবে (বা ▶ চাপুন)',5000);
+}
+function ttsAfterGpt(jk,jp,idxs){
+ if(ttsHeld==null)return;
+ let from=ttsHeld;ttsHeld=null;
+ if(jk===key&&jp===pos&&idxs&&idxs.length)from=Math.min(from,Math.min(...idxs));
+ setTimeout(()=>{if(ttsHeld==null)ttsStart(from)},1500);
+}
+// ---- বইটা শুনে শেষ করতে কত সময় (ঘণ্টা:মিনিট:সেকেন্ড) ----
+const ttsHMS=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const ttsPPS=()=>(ttsBaseGap('f')+2*ttsBaseGap('c')+ttsBaseGap('p')*0.22)/100000;
+const ttsSecFor=(chars,rate)=>chars/(ttsCps1*(rate||ttsRate))+chars*ttsPPS();
+async function ttsLensGet(){
+ if(ttsLens[key])return ttsLens[key];
+ if(!book||ttsMeasuring)return null;
+ ttsMeasuring=true;
+ try{
+  const ix=await buildIndex((i,t)=>{ttsMeasProg=i+'/'+t});
+  ttsLens[key]=ix.map(x=>String(x||'').replace(/\s+/g,' ').trim().length);
+ }catch(e){}
+ ttsMeasuring=false;ttsMeasProg='';
+ return ttsLens[key]||null;
+}
+function ttsPageLeft(from){
+ const blks=[...view.querySelectorAll('.blk')];let c=0,tr=0,tn=0;
+ blks.forEach((b,i)=>{
+  const o=b.querySelector('.o'),t=b.querySelector('.tr');
+  const ol=o?o.textContent.replace(/\s+/g,' ').trim().length:0;
+  let L=0,has=false;
+  try{if(t&&t.textContent.trim()){L=curText(b).length;has=true}}catch(e){}
+  if(has&&ol>20){tr+=L;tn+=ol}
+  if(i>=from)c+=has?L:Math.round(ol*ttsRatio);
+ });
+ if(tn>200){ttsRatio=0.7*ttsRatio+0.3*(tr/tn);ls.set('ttsratio',ttsRatio.toFixed(3))}
+ return c;
+}
+function ttsEtaCalc(rate){
+ const from=ttsOn?ttsI:(ttsHeld!=null?ttsHeld:0),cur=ttsPageLeft(from),lens=ttsLens[key]||null;
+ let rest=0,all=0;
+ if(lens){for(let i=pos+1;i<lens.length;i++)rest+=lens[i]*ttsRatio;all=lens.reduce((a,b)=>a+b,0)*ttsRatio}
+ const r=rate||ttsRate;
+ return{page:ttsSecFor(cur,r),book:ttsSecFor(cur+rest,r),total:lens?ttsSecFor(all,r):null,known:!!lens,cur,rest};
+}
+function ttsEtaTick(){
+ const el=$('#ttseta');if(!el)return;
+ const e=ttsEtaCalc();
+ el.textContent='⏱ এই পাতা বাকি '+ttsHMS(e.page)+' · '+(e.known?'বই শেষ হতে '+ttsHMS(e.book):'বই শেষ হতে গুনছি… '+ttsMeasProg)+' (গতি ×'+ttsRate.toFixed(2)+')';
+}
+function ttsEtaSheet(){
+ sheet.style.display='flex';
+ const draw=()=>{
+  if(!$('#etb'))return;
+  const e=ttsEtaCalc(),sp=[0.6,0.8,1,1.2,1.4,1.6];
+  let h='<div style="margin:6px 0;line-height:1.9">এই পাতা বাকি: <b>'+ttsHMS(e.page)+'</b><br>';
+  if(e.known)h+='বই শেষ হতে (এখান থেকে): <b>'+ttsHMS(e.book)+'</b><br>পুরো বইটা (শুরু থেকে): <b>'+ttsHMS(e.total)+'</b><br>বর্তমান গতি: ×'+ttsRate.toFixed(2)+'</div><table style="border-collapse:collapse;width:100%;font-size:15px"><tr><th style="text-align:left">গতি</th><th style="text-align:right">বই শেষ হতে</th></tr>'+sp.map(r=>'<tr><td style="padding:3px 0">×'+r.toFixed(1)+'</td><td style="text-align:right">'+ttsHMS(ttsEtaCalc(r).book)+'</td></tr>').join('')+'</table>';
+  else h+='বই শেষ হতে: ⏳ বইয়ের লেখা গুনছি… '+ttsMeasProg+'</div>';
+  h+='<div style="font-size:12px;color:var(--mut);margin-top:8px;white-space:normal">আনুমানিক হিসাব। অনুবাদ না হওয়া অংশ মূল লেখার দৈর্ঘ্য ধরে বাংলার আন্দাজে গোনা হয়। আপনার ফোনের কণ্ঠ কয়েক মিনিট শুনলে অ্যাপ গতি মেপে হিসাব নিজে ঠিক করে নেয় (এখন ধরা আছে: প্রতি সেকেন্ডে ~'+ttsCps1.toFixed(1)+' অক্ষর, গতি ১-এ)। গতি বা বিরতি (⚙ কণ্ঠ) বদলালে সময়ও বদলায়।</div>';
+  $('#etb').innerHTML=h;
+ };
+ out.innerHTML='<b>⏱ বইটা শুনে শেষ করতে কত সময়</b><div id="etb">⏳ হিসাব চলছে…</div><div style="height:70px"></div>';
+ draw();
+ const iv=setInterval(()=>{if(!$('#etb')){clearInterval(iv);return}draw()},800);
+ ttsLensGet().then(draw);
+}
+let ttsSamp=0;
+function ttsSample(){
+ try{speechSynthesis.cancel()}catch(e){}
+ const my=++ttsSamp,txt=ttsClean('আজ আমরা মনের স্বাভাবিক অবস্থা নিয়ে আলোচনা করব (nature of mind)। এটাকে বলা হয় Rigpa; বাংলায় বলা যায়, মূল জ্ঞান। ২০২৬ সালে বইটি প্রকাশিত হয়, মোট 12টি অধ্যায়ে। তুমি কি এটা বুঝতে পেরেছ? দারুণ! এবার শুরু করা যাক…');
+ const chunks=ttsChunks(txt);let k=0;
+ const alive=()=>my===ttsSamp,say=()=>{if(!alive()||k>=chunks.length)return;const c=chunks[k++],isLast=k>=chunks.length;c.t=c.t.replace(/\u0001/g,'.');ttsSay(ttsRuns(c.t+(c.keep||'')),isLast?0:ttsGapMs(c.mk,false,c.t.length),say,alive,ttsPros(c,false))};
+ setTimeout(say,80);
+}
+function ttsPron(sel,blk){
+ const phrase=String(sel||'').replace(/\s+/g,' ').trim();if(!phrase)return;
+ try{$('#selb').style.display='none'}catch(e){}
+ const para=blk&&blk.querySelector('.o')?blk.querySelector('.o').textContent:'';
+ let guess='';
+ try{const g=(gl||[]).find(x=>x.bn&&(x.bn===phrase||phrase.includes(x.bn)||x.bn.includes(phrase)));if(g)guess=g.en}catch(e){}
+ const ex=ttsSubs().find(x=>x.bn===phrase);if(ex)guess=ex.en;
+ const words=[...new Set(para.match(/[A-Za-z][A-Za-z'\u2019\-]*/g)||[])].slice(0,90);
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6"><b>🔊 এই অংশ ইংরেজিতে পড়ুক</b><br>বাংলা অংশ: <b id="pnb"></b></div><input id="pne" class="gi" placeholder="ইংরেজিতে যা পড়বে (যেমন: pointing out instruction)"><div style="font-size:12px;color:var(--mut);margin:4px 0">মূল লেখার শব্দ থেকে ট্যাপ করে বাছতে পারেন:</div><div id="pnw" style="display:flex;flex-wrap:wrap;gap:4px;max-height:28vh;overflow:auto"></div><div class="tg" style="margin-top:8px"><button id="pnp">▶ শুনুন</button><button class="p" id="pns">সেভ</button>'+(ex?'<button id="pnd">🗑 তালিকা থেকে সরান</button>':'')+'<button id="pnx">বাতিল</button></div><div style="font-size:12px;color:var(--mut);margin-top:6px">সেভ করলে সব বইয়ের শোনার সময় এই বাংলা অংশের জায়গায় ইংরেজিটা পড়া হবে। লেখা যেমন আছে তেমনই থাকবে।</div></div>';
+ document.body.append(w);
+ w.querySelector('#pnb').textContent=phrase;w.querySelector('#pne').value=guess;
+ const box=w.querySelector('#pnw');
+ words.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.cssText='padding:3px 9px;font-size:13px';b.onclick=()=>{const i=w.querySelector('#pne');i.value=(i.value.trim()+' '+x).trim()};box.append(b)});
+ w.querySelector('#pnp').onclick=()=>{const en=w.querySelector('#pne').value.trim();if(!en)return;try{speechSynthesis.cancel()}catch(e){}ttsSay([{t:en,en:!!ttsEnV()}],0,()=>{},()=>true,{rate:ttsRate,pitch:ttsPitch})};
+ w.querySelector('#pnx').onclick=()=>w.remove();
+ w.querySelector('#pns').onclick=()=>{
+  const en=w.querySelector('#pne').value.trim();if(!en){toast('ইংরেজি লিখুন বা শব্দ বাছুন');return}
+  const a=ttsSubs().filter(x=>x.bn!==phrase);a.unshift({bn:phrase,en});ttsSubSave(a);w.remove();toast('✅ সেভ হয়েছে। এখন থেকে "'+phrase+'" জায়গায় "'+en+'" পড়া হবে',4500);
+ };
+ if(ex)w.querySelector('#pnd').onclick=()=>{ttsSubSave(ttsSubs().filter(x=>x.bn!==phrase));w.remove();toast('তালিকা থেকে সরানো হয়েছে',3000)};
+}
+function ttsSettings(){
+ sheet.style.display='flex';ttsSetOpen=true;
+ const vs=ttsVoices().filter(v=>/^bn/i.test(v.lang)).sort((a,b)=>ttsScore(b)-ttsScore(a));
+ const cur=ttsBn();
+ out.innerHTML='<b>🔊 শোনার কণ্ঠ ও ছন্দ</b>'
+ +'<div style="margin:8px 0">বাংলা কণ্ঠ:<select id="tsv" class="gi">'+(vs.length?vs.map(v=>'<option value="'+esc(v.voiceURI)+'">'+esc((v.name||v.voiceURI)+' · '+v.lang+(v.localService===false?' · নেটওয়ার্ক':' · ফোনে'))+'</option>').join(''):'<option value="">কোনো বাংলা কণ্ঠ নেই (ফোনের ডিফল্ট)</option>')+'</select></div>'
+ +'<div style="margin:6px 0">গতি <input type="range" id="tsr" min="0.6" max="1.4" step="0.05" style="width:60%;vertical-align:middle"> <span id="tsrv"></span></div>'
+ +'<div style="margin:6px 0">সুর (পিচ) <input type="range" id="tsp" min="0.8" max="1.2" step="0.05" style="width:60%;vertical-align:middle"> <span id="tspv"></span></div>'
+ +'<div style="margin:6px 0">বিরতি <select id="tsg" class="gi" style="width:auto;display:inline-block"><option value="0">ছোট</option><option value="1">স্বাভাবিক</option><option value="2">লম্বা</option></select></div>'
+ +'<div style="margin:6px 0">পড়ার অংশ হাইলাইট <select id="tshl" class="gi" style="width:auto;display:inline-block"><option value="off">বন্ধ</option><option value="s">বাক্য</option><option value="sw">বাক্য + শব্দ</option></select><div style="font-size:12px;color:var(--mut)">বাক্য সবসময় দাগ পায়। শব্দ দাগ শুধু তখনই চলে, যখন ফোনের ইঞ্জিন শব্দের সংকেত পাঠায়, আর সেটা আনুমানিক। অনেক ফোনে এই সংকেত আসে না।</div></div>'
+ +'<details style="margin:8px 0"><summary><b>⏱ বিরতি নিজে ঠিক করুন (মিলিসেকেন্ড)</b></summary><div style="font-size:12px;color:var(--mut);margin:4px 0">১০০০ মিলিসেকেন্ড = ১ সেকেন্ড। খালি রাখলে "বিরতি" (ছোট/স্বাভাবিক/লম্বা) থেকে নেবে।</div><div id="tsgp" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px"></div><label style="display:block;margin:6px 0"><input type="checkbox" id="tsex"> ঠিক আমার দেওয়া সংখ্যাই চলুক (বাড়তি এদিক-ওদিক ছাড়া)</label><button id="tsgr">বিরতি ডিফল্টে ফিরুন</button></details>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tshm"> মানুষের মতো ওঠানামা (প্রশ্নে সুর ওঠা, বাক্যের শেষে নামা, শ্বাস নেওয়ার ফাঁক)</label>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tspn"> দাঁড়ি, কমা, সেমিকোলন, প্রশ্নচিহ্ন আলাদা বিরতি ও সুরে পড়ুক (বন্ধ করলে ছোট-ছোট থামা কমে)</label>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsnw"> সংখ্যা কথায় পড়ুক (১২৩৪ → এক হাজার দুইশো চৌত্রিশ, সাল আলাদা নিয়মে)</label>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tse"> ইংরেজি শব্দ ইংরেজি কণ্ঠে পড়ুক'+(ttsEnV()?'':' (ফোনে ইংরেজি কণ্ঠ নেই)')+'</label>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsb"> বন্ধনীর ইংরেজি বাদ দিয়ে পড়ুক, যেমন "রিগপা (Rigpa)"</label>'
+ +'<div class="tg"><button class="p" id="tst">▶ নমুনা শুনুন</button> <button id="tsres">ডিফল্টে ফিরুন</button></div>'
+ +'<div style="margin-top:10px"><b>🔤 আমার উচ্চারণ-তালিকা</b><div style="font-size:12px;color:var(--mut)">বইয়ে বাংলা অংশ বেছে 🔊 ইংরেজিতে পড়ুক চাপলে এখানে জমা হয়।</div><div id="tssl"></div></div>'
+ +'<div style="font-size:13px;color:var(--mut);margin-top:6px;white-space:normal">কণ্ঠের মান ফোনের ওপর নির্ভর করে। "নেটওয়ার্ক" কণ্ঠ সাধারণত বেশি স্বাভাবিক।</div><div style="height:70px"></div>';
+ if(cur&&vs.some(v=>v.voiceURI===cur.voiceURI))$('#tsv').value=cur.voiceURI;
+ $('#tsr').value=ttsRate;$('#tsrv').textContent=ttsRate.toFixed(2);
+ $('#tsp').value=ttsPitch;$('#tspv').textContent=ttsPitch.toFixed(2);
+ $('#tsg').value=String(ttsGapLv);$('#tse').checked=ttsEn;$('#tsb').checked=ttsBr;$('#tsnw').checked=ttsNW;$('#tshl').value=ttsHl;$('#tsex').checked=ttsExact;
+ {const G=[['c','কমা ( , )'],['s','সেমিকোলন ( ; )'],['o','কোলন ( : )'],['d','ড্যাশ ( — )'],['f','দাঁড়ি ( । . )'],['q','প্রশ্ন ( ? )'],['x','বিস্ময় ( ! )'],['e','তিন-ডট ( … )'],['n','চিহ্নহীন ছোট বিরতি'],['p','অনুচ্ছেদ শেষ']],box=$('#tsgp');
+  G.forEach(([k,lab])=>{const w=document.createElement('label');w.style.cssText='font-size:13px;display:block';w.append(lab+' ');const i=document.createElement('input');i.type='number';i.min='0';i.max='5000';i.step='10';i.className='gi';i.style.cssText='margin:2px 0;width:100%';i.value=Math.round(ttsBaseGap(k));i.placeholder=String((TTS_GAP[k]||TTS_GAP.n)[Math.max(0,Math.min(2,ttsGapLv))]);
+   i.onchange=()=>{const v=i.value.trim();if(v===''){delete ttsGapCustom[k]}else ttsGapCustom[k]=Math.max(0,Math.min(5000,+v||0));ls.set('ttsgp',JSON.stringify(ttsGapCustom))};
+   w.append(i);box.append(w)});}$('#tspn').checked=ttsPunc;$('#tshm').checked=ttsHum;
+ $('#tsv').onchange=()=>{ls.set('ttsv',$('#tsv').value)};
+ $('#tsr').oninput=()=>{ttsRate=+$('#tsr').value;ls.set('ttsr',String(ttsRate));$('#tsrv').textContent=ttsRate.toFixed(2);if($('#ttsr'))$('#ttsr').value=ttsRate;ttsEtaTick()};
+ $('#tsp').oninput=()=>{ttsPitch=+$('#tsp').value;ls.set('ttsp',String(ttsPitch));$('#tspv').textContent=ttsPitch.toFixed(2)};
+ $('#tsg').onchange=()=>{ttsGapLv=+$('#tsg').value;ls.set('ttsg',String(ttsGapLv))};
+ $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
+ $('#tsb').onchange=()=>{ttsBr=$('#tsb').checked;ls.set('ttsbr',ttsBr?'1':'0')};
+ $('#tshl').onchange=()=>{ttsHl=$('#tshl').value;ls.set('ttshl',ttsHl);if(ttsHl==='off')ttsClearHL()};
+ $('#tsex').onchange=()=>{ttsExact=$('#tsex').checked;ls.set('ttsex',ttsExact?'1':'0')};
+ $('#tsgr').onclick=()=>{ttsGapCustom={};ls.set('ttsgp','{}');ttsSettings()};
+ $('#tspn').onchange=()=>{ttsPunc=$('#tspn').checked;ls.set('ttspn',ttsPunc?'1':'0')};
+ $('#tsnw').onchange=()=>{ttsNW=$('#tsnw').checked;ls.set('ttsnw',ttsNW?'1':'0')};
+ $('#tshm').onchange=()=>{ttsHum=$('#tshm').checked;ls.set('ttshm',ttsHum?'1':'0')};
+ $('#tst').onclick=ttsSample;
+ $('#tsres').onclick=()=>{['ttsv','ttsp','ttsg','ttse','ttsbr','ttsnw','ttshm','ttspn','ttshl','ttsex'].forEach(k=>ls.set(k,''));ttsHl='sw';ttsExact=false;ttsPitch=1;ttsGapLv=1;ttsEn=true;ttsBr=true;ttsNW=true;ttsHum=true;ttsPunc=true;ttsSettings()};
+ const L=$('#tssl'),subs=ttsSubs();
+ if(!subs.length){L.textContent='এখনো কিছু নেই।';L.style.cssText='font-size:13px;color:var(--mut)'}
+ subs.forEach(x=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:center;margin:4px 0;font-size:14px';const sp=document.createElement('span');sp.style.flex='1';sp.textContent=x.bn+' → '+x.en;const d=document.createElement('button');d.textContent='✕';d.onclick=()=>{ttsSubSave(ttsSubs().filter(y=>y.bn!==x.bn));ttsSettings()};r.append(sp,d);L.append(r)});
+}
+try{if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.addEventListener('voiceschanged',()=>{if(ttsSetOpen&&sheet.style.display==='flex'&&$('#tsv'))ttsSettings()})}}catch(e){}
+// ট্যাপ করা অনুচ্ছেদ থেকে পড়া শুরু (শোনার সময়)
+view.addEventListener('click',e=>{
+ if(!ttsOn&&ttsHeld==null)return;
+ const blk=e.target.closest&&e.target.closest('.blk');if(!blk)return;
+ if(e.target.closest('.t,.e,.x,.k,.f,sup.fn,a,button,.ob,.pm,.pin,.note,.nx,.pgc,input,textarea'))return;
+ const i=[...view.querySelectorAll('.blk')].indexOf(blk);if(i<0)return;
+ e.stopPropagation();e.preventDefault();ttsFrom(i);
+},true);
+$('#bGpt').addEventListener('click',ttsHoldForGpt,true);
+$('#bPg').addEventListener('click',ttsHoldForGpt,true);
+$('#selrd').onclick=()=>ttsPron(selTxt,selBlk);
 
 // ---- বাক্য-পাশাপাশি
 function setIL(v){
@@ -3324,6 +4093,7 @@ function openExport(){
   <label style="display:block;margin:4px 0"><input type="checkbox" id="exoff"> শুধু আগে থেকে হওয়া অনুবাদ নিন (অনলাইন লাগবে না, বাকি অংশে "এখনও অনুবাদ হয়নি" থাকবে)</label>
   <span style="font-size:12px;color:var(--mut)">লক, ChatGPT ও AI অনুবাদ আগে নেয়, না থাকলে Google দিয়ে করে (অনলাইন লাগে)। পুরো বইয়ে সময় লাগবে, চলার সময় অ্যাপ খোলা রাখুন।</span><br><button class="p" id="exh">⬇ ফাইল বানান</button> <button id="exx">⏹ থামান</button></div>
   
+ <div style="margin:8px 0;padding:8px;border:1px solid var(--bd);border-radius:8px"><b>📓 NotebookLM-এ পাঠান</b><br><span style="font-size:12px;color:var(--mut)">ওপরের পাতার সীমা আর "দ্বিভাষিক / শুধু বাংলা" বাছাই অনুযায়ী সাধারণ লেখার (.txt) ফাইল বানায়। তৈরি হলে <b>শেয়ার</b> চাপুন, তালিকা থেকে NotebookLM অ্যাপ বেছে নিন। না এলে ⬇ ফাইল বা 📋 কপি করে NotebookLM-এ <b>Add source</b> দিন।</span><br><button class="p" id="exnb">📓 NotebookLM-এর জন্য বানান</button> <a href="https://notebooklm.google.com" target="_blank" rel="noopener" style="color:var(--ac);font-size:13px">NotebookLM খুলুন ↗</a></div>
 <div id="exs" style="font-size:13px"></div>
  <div style="font-size:12px;color:var(--mut)">ফাইল নামানো না গেলে লেখাটা কপি হয়ে যাবে, কোনো নোট-অ্যাপে পেস্ট করে নিন।</div>`;
  $('#exf').value=pos+1;$('#exe').value=Math.min(total,pos+30);
@@ -3345,11 +4115,29 @@ function openExport(){
     $('#exs').textContent+=(exStop?' · ⏹ মাঝপথে থামানো (এ পর্যন্ত যা হয়েছে)':'')+' · '+r.nPara+'টি অনুচ্ছেদ'+(r.nCut?' · ⚠ '+r.nCut+'টিতে AI ছোট মনে হয়েছে':'')+(r.nMiss?' · '+r.nMiss+'টি এখনও অনুবাদ হয়নি':'');
    }catch(e){$('#exs').textContent='❌ বানানো যায়নি: '+(e.message||e)}
   };
-
+  $('#exnb').onclick=async()=>{
+   const f=Math.max(1,+$('#exf').value||1)-1,t2=Math.min(total,+$('#exe').value||total)-1;
+   if(t2<f){$('#exs').textContent='পাতার সীমা ঠিক নেই';return}
+   exStop=false;$('#exs').textContent='⏳ বানানো হচ্ছে…';
+   const o={mode:$('#exm').value,fmt:'txt',cut:$('#excut').checked,noNet:$('#exoff').checked,cancel:()=>exStop};
+   try{
+    const r=await buildTrans(f,t2,o,(i,n)=>{$('#exs').textContent='⏳ '+i+'/'+n+' পাতা'});
+    const fn=bookTitle().replace(/[\\/:*?"<>|]/g,'-')+(o.mode==='bi'?'-দ্বিভাষিক':'-বাংলা')+'.txt';
+    const file=new File([r.text],fn,{type:'text/plain'});
+    $('#exs').innerHTML='✅ তৈরি ('+r.text.length+' অক্ষর)<br><button class="p" id="exsh">📓 NotebookLM-এ শেয়ার করুন</button> <button id="exsv">⬇ ফাইল</button> <button id="excp">📋 কপি</button>';
+    $('#exsh').onclick=async()=>{
+     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:bookTitle()});return}}catch(e){if(e&&e.name==='AbortError')return}
+     try{if(navigator.share){await navigator.share({title:bookTitle(),text:r.text});return}}catch(e){if(e&&e.name==='AbortError')return}
+     toast('শেয়ার চলেনি। ⬇ ফাইল নামিয়ে বা 📋 কপি করে NotebookLM-এ দিন',5000);
+    };
+    $('#exsv').onclick=()=>dl(fn,r.text,'text/plain;charset=utf-8');
+    $('#excp').onclick=async()=>toast(await copyText(r.text)?'কপি হয়েছে':'কপি করা যায়নি');
+   }catch(e){$('#exs').textContent='❌ বানানো যায়নি: '+(e.message||e)}
+  };
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.0';
+const APPV='7.1';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
@@ -3503,7 +4291,7 @@ async function openInstall(){
   b.onclick=async()=>{try{deferredInstall.prompt();await deferredInstall.userChoice}catch(e){}deferredInstall=null};ib.append(b);
  }else{
   const t=document.createElement('div');t.style.cssText='font-size:13px;color:var(--mut);line-height:1.6';
-  t.textContent='সব ✅ হলেও ইনস্টল না এলে: Chrome-এর ⋮ মেনুতে "Install app" খুঁজুন। শুধু "Add to Home screen" থাকলে সেটা অ্যাপ নয়, শুধু শর্টকাট হয়। তখন পেজ বন্ধ করে ১-২ মিনিট পর আবার খুলে আবার চেষ্টা করুন। আগে "already installed" দেখালে এই লিংক অন্য ইনস্টল করা অ্যাপের scope-এর ভেতরে আছে, নিজের আলাদা V7 repository ব্যবহার করুন।';
+  t.textContent='সব ✅ হলেও ইনস্টল না এলে: Chrome-এর ⋮ মেনুতে "Install app" খুঁজুন। শুধু "Add to Home screen" থাকলে সেটা অ্যাপ নয়, শুধু শর্টকাট হয়। তখন পেজ বন্ধ করে ১-২ মিনিট পর আবার খুলে আবার চেষ্টা করুন। আগে "already installed" দেখালে এই লিংক অন্য ইনস্টল করা অ্যাপের scope-এর ভেতরে আছে, নিজের V7 repository ব্যবহার করুন।';
   ib.append(t);
  }
 }
@@ -4074,7 +4862,7 @@ function showWiz(n){
 }
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw7.js',{scope:'./'}).catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-showLib();applyRS();
+(async()=>{if(/[?&]shared=1/.test(location.search)){await handleShared();return}try{const e=lib().find(x=>x.k===ls.get('last'));if(e){const b=await getSaved(e);if(b){openBuf(e.name,e.size,b,false);return}}}catch(_){}showLib()})();applyRS();
 if(ls.get('wzdone')!=='1'&&!gk)setTimeout(()=>showWiz(1),700);
 if(!ls.get('mighint')){ls.set('mighint','1');setTimeout(()=>{try{toast('V5-এর বই ও সেটিং আনতে: 🧠 সেটিং → 📥 V5 থেকে কপি করুন',9000)}catch(e){}},2500)}
 let glTry=0;
