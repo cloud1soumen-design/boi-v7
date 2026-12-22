@@ -1301,6 +1301,12 @@ function wbFix(t){
  }
  return t;
 }
+// v7.4: অনুবাদের নেটওয়ার্ক অনুরোধ একসঙ্গে সর্বোচ্চ ৬টা। অনুচ্ছেদ বা লাইন যত সমান্তরালেই চলুক, Google-এর সীমা ছাড়াবে না
+const GMAX=6,gW=[];let gQ=0;
+async function gSlot(fn){
+ if(gQ>=GMAX)await new Promise(r=>gW.push(r));else gQ++;
+ try{return await fn()}finally{const n=gW.shift();if(n)n();else gQ--}
+}
 async function tr(t,sl,tl){
  t=t.trim();tl=tl||'bn';const k=hk(sl+tl+(tl==='bn'?reg:'')+t);
  if(cache.has(k))return cache.get(k);
@@ -1308,12 +1314,12 @@ async function tr(t,sl,tl){
  if(noNet){noNetHits++;throw new Error('nonet')}
  let r,sgs=null;
  try{
-  const j=await (await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&dt=t&q='+encodeURIComponent(t))).json();
+  const j=await gSlot(async()=>(await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl='+tl+'&dt=t&q='+encodeURIComponent(t))).json());
   r=j[0].map(x=>x[0]).join('');
   sgs=j[0].map(x=>({bn:x[0]||'',en:x[1]||''}));
  }catch(e){
   try{
-   const j=await (await fetch('https://api.mymemory.translated.net/get?langpair='+(sl==='auto'?'en':sl)+'|'+tl+'&q='+encodeURIComponent(t.slice(0,480)))).json();
+   const j=await gSlot(async()=>(await fetch('https://api.mymemory.translated.net/get?langpair='+(sl==='auto'?'en':sl)+'|'+tl+'&q='+encodeURIComponent(t.slice(0,480)))).json());
    r=j.responseData.translatedText;
    if((j.responseStatus!==200&&j.responseStatus!=='200')||/MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT TWO DISTINCT/i.test(String(r||'')))throw new Error('MyMemory সীমা: '+String(r||'').slice(0,60));
   }catch(e2){netFail++;throw e2}
@@ -1328,7 +1334,7 @@ async function segsOf(t,sl){
  g=await kvGet('sg:'+k);if(g){segMem.set(k,g);return g}
  if(noNet)return[];
  try{
-  const j=await (await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl=bn&dt=t&q='+encodeURIComponent(t))).json();
+  const j=await gSlot(async()=>(await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl='+sl+'&tl=bn&dt=t&q='+encodeURIComponent(t))).json());
   g=j[0].map(x=>({bn:reg==='wb'?wbFix(x[0]||''):(x[0]||''),en:x[1]||''}));
   segMem.set(k,g);kvSet('sg:'+k,g);return g;
  }catch(e){return[]}
@@ -1564,7 +1570,7 @@ const dev=s=>(s.match(/[\u0900-\u0963\u0966-\u097F]/g)||[]).length;
 async function trPara(p,seen){
  if(p.indexOf('\n')>0&&lat(p)+dev(p)>bn(p)){
   const lines=p.split('\n').map(x=>x.trim()).filter(Boolean);
-  if(lines.length>1){const outL=[];for(const ln of lines)outL.push(await trPara(ln,seen));return outL.join('\n')}
+  if(lines.length>1){if(lines.every(x=>lat(x)+dev(x)>bn(x)))return (await Promise.all(lines.map(ln=>trPara(ln,seen)))).join('\n');const outL=[];for(const ln of lines)outL.push(await trPara(ln,seen));return outL.join('\n')}
  }
  if(lat(p)+dev(p)>bn(p)){
   const {t,toks}=protect(p,'en');
@@ -1572,7 +1578,7 @@ async function trPara(p,seen){
   for(const sn of (t.match(/[^.!?।]+[.!?।]*\s*/g)||[t])){if(cur&&(cur+sn).length>900){parts.push(cur);cur=''}cur+=sn}
   if(cur)parts.push(cur);
   const outp=[],sgAll=[];
-  for(const x of parts){outp.push(await tr(x,'auto'));(await segsOf(x,'auto')).forEach(y=>sgAll.push(y))}
+  {const rs=await Promise.all(parts.map(async x=>[await tr(x,'auto'),await segsOf(x,'auto')]));rs.forEach(([o,sg])=>{outp.push(o);sg.forEach(y=>sgAll.push(y))})}
   const dt=(z,en)=>z.replace(/ZZ\s*(\d+)\s*ZZ/g,(m,i)=>toks[+i]?(en?toks[+i].en:toks[+i].txt):'').replace(/\s+/g,' ').trim();
   if(sgAll.length)pset('pa:'+hk(p),sgAll.map(g=>({bn:dt(g.bn,false),en:dt(g.en,true)})));
   return restore(esc(outp.join(' ')),toks).replace(/ {2,}/g,' ').replace(/ ([,;:!?।])/g,'$1');
@@ -1959,11 +1965,13 @@ async function gemAll(blks,my){
  if(aheadP){try{await aheadP}catch(e){}}
  const list=blks.map(b=>b.querySelector('.o').textContent);
  const res=await gemTr(list,3500);
+ const miss=[];
  for(let k=0;k<blks.length&&my===tok;k++){
-  const b=blks[k],d=b.querySelector('.tr');
+  const b=blks[k];
   if(res[k]!=null){applyAI(b,res[k])}
-  else{b.dataset.noau='1';try{const h=await trPara(list[k],new Set());if(my===tok){d.innerHTML=h;fin(d,b)}}catch(e){d.textContent='⚠ অনুবাদ হয়নি'}}
+  else{b.dataset.noau='1';miss.push(k)}
  }
+ {let nx=0;await Promise.all(Array.from({length:Math.min(5,miss.length)},async()=>{while(nx<miss.length&&my===tok){const k=miss[nx++],b=blks[k],d=b.querySelector('.tr');try{const h=await trPara(list[k],new Set());if(my===tok){d.innerHTML=h;fin(d,b)}}catch(e){d.textContent='⚠ অনুবাদ হয়নি'}}}))}
 }
 function aiAhead(){
  if(!llmOn()||pos+1>=total)return;
@@ -2157,12 +2165,18 @@ async function translateAll0(){
   try{await gemAll(blks,my);if(my===tok){lastAiFor={key,pos};setSt('✓ AI অনুবাদ ('+(usedFb?provName():nm)+')');showTally();aheadPump();setTimeout(syncPage,800)}return}
   catch(e){lastErr=e;const why=gerr(e)+' ['+(e.status||e.message||'?')+']';setSt('⚠ '+why);toast(why,8000);aiFailed=true;lastAiState='fail';for(const b of blks){const c=await pget(pk(b.querySelector('.o').textContent));if(c!=null&&my===tok)applyAI(b,c);else{b.querySelector('.tr').textContent='';b.classList.remove('done')}}blks=blks.filter(b=>!b.classList.contains('done'))}
  }else setSt(llmOn()?'⏳ Google দিয়ে দ্রুত অনুবাদ হচ্ছে… (কঠিন অংশ পরে AI দেখবে)':aiBlocked()?'⏸ AI-র ফ্রি কোটা এখন শেষ (চালু হবে '+new Date(qWait()).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'), এখন Google Translate চলছে':'Google Translate (AI বন্ধ — 🧠-তে চালু করুন)');
- for(let i=0;i<blks.length&&my===tok;i+=3){
-  await Promise.all(blks.slice(i,i+3).map(async b=>{
-   const d=b.querySelector('.tr');
-   try{const h=await trPara(b.querySelector('.o').textContent,seen);if(my===tok){b._h=h;d.innerHTML=h;if(aiFailed&&isRetryErr(lastErr))b.dataset.noau='1';fin(d,b)}}
-   catch(e){if(my===tok)d.textContent='⚠ অনুবাদ হয়নি (ইন্টারনেট দেখুন)'}
-  }));
+ {// v7.4: দলের ধীরতমটার জন্য বাকিরা আর অপেক্ষা করে না; একটা শেষ হলেই পরেরটা শুরু (একসঙ্গে ৫টা)
+  let nx=0,bnQ=Promise.resolve();
+  const one=async b=>{
+   const d=b.querySelector('.tr'),tx=b.querySelector('.o').textContent;
+   try{
+    let h;
+    if(lat(tx)+dev(tx)>bn(tx))h=await trPara(tx,seen);
+    else{const pr=bnQ.then(()=>trPara(tx,seen),()=>trPara(tx,seen));bnQ=pr.catch(()=>{});h=await pr}// বাংলা-মূল অনুচ্ছেদ আগের মতো ক্রমে (প্রথমবার ইংরেজি শব্দ দেখানোর নিয়ম ঠিক থাকে)
+    if(my===tok){b._h=h;d.innerHTML=h;if(aiFailed&&isRetryErr(lastErr))b.dataset.noau='1';fin(d,b)}
+   }catch(e){if(my===tok)d.textContent='⚠ অনুবাদ হয়নি (ইন্টারনেট দেখুন)'}
+  };
+  await Promise.all(Array.from({length:Math.min(5,blks.length)},async()=>{while(nx<blks.length&&my===tok){await one(blks[nx++])}}));
  }
  if(LKM==='two'&&gOn&&aiKey()&&!llmOn()&&my===tok)blks.forEach(b=>{if(hardScore(b.querySelector('.o').textContent,b._h||'')>=1)b.dataset.noau='1'});
  if(llmOn()&&hy&&my===tok)await hybridAI(blks,my);
@@ -2585,13 +2599,21 @@ function openPaste(){
  $('#cgs').onclick=()=>{applyGpt($('#cgt').value,false)};
 }
 $('#gpaste').onclick=()=>tryClip(false);
+// v7.4: শোনার বার (TTS) খোলা থাকলে শব্দ-বাছার বোতামগুলো তার ঠিক ওপরে বসবে, নিচে ঢাকা পড়বে না
+function selbPos(){
+ const s=$('#selb'),t=$('#ttsb');
+ try{
+  if(t&&getComputedStyle(t).display!=='none'){const r=t.getBoundingClientRect();s.style.bottom=(Math.round(innerHeight-r.top)+8)+'px';s.style.zIndex='9'}
+  else{s.style.bottom='';s.style.zIndex=''}
+ }catch(e){}
+}
 let selTxt='',selBlk=null,selT=null,selAt=0;
 document.addEventListener('selectionchange',()=>{
  const sl=getSelection(),t=((sl&&sl.toString())||'').trim();
  clearTimeout(selT);
  if(t.length>1&&t.length<=1500&&sl.anchorNode&&view.contains(sl.anchorNode)){
   selTxt=t;selAt=Date.now();const n=sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentElement;selBlk=n?n.closest('.blk'):null;selWhere=n&&n.closest('.o')?'o':(n&&n.closest('.il')?'il':'tr');
-  $('#selb').style.display='flex';
+  selbPos();$('#selb').style.display='flex';
  }else selT=setTimeout(()=>{if(!(getSelection().toString()||'').trim())$('#selb').style.display='none'},1500);
 });
 function askPrompt(sel,para){
@@ -2819,7 +2841,7 @@ async function preRunInner(i0){
   const seen=new Set(),nf=netFail,lockedK=new Set();
   for(let k=0;k<ps.length;k++){const a=await pget('au:'+hk(ps[k]));if(a&&a.h!=null)lockedK.add(k)}
   if(ps.length&&lockedK.size===ps.length){lastDone=i+1;if(!pendP.length)ls.set('pn:'+k0,String(i+1));continue}
-  const hs=await pool(ps,async p=>{const a=await pget('au:'+hk(p));if(a&&a.h!=null)return a.h;try{return await trPara(p,seen)}catch(e){return ''}},2);
+  const hs=await pool(ps,async p=>{const a=await pget('au:'+hk(p));if(a&&a.h!=null)return a.h;try{return await trPara(p,seen)}catch(e){return ''}},3);
   const want=new Set();
   if(llmOn()&&hy&&!aiDead){
    const cand=hardSel(ps.map((p,k)=>({p,k,s:hardScore(p,hs[k]||'')})).filter(x=>!lockedK.has(x.k)),hyPct);
@@ -4324,7 +4346,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.3';
+const APPV='7.4';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
@@ -4342,7 +4364,7 @@ async function aheadPump(){
   let ps=[];try{ps=await book.get(p)}catch(e){}
   if(my!==aheadTok)return;
    const lockedK=new Set();for(let k=0;k<ps.length;k++){const a=await pget('au:'+hk(ps[k]));if(a&&a.h!=null)lockedK.add(k)}
-   const hs=await pool(ps,async q=>{const a=await pget('au:'+hk(q));if(a&&a.h!=null)return a.h;return trPara(q,new Set()).catch(()=>'')},2);
+   const hs=await pool(ps,async q=>{const a=await pget('au:'+hk(q));if(a&&a.h!=null)return a.h;return trPara(q,new Set()).catch(()=>'')},3);
    if(my!==aheadTok)return;
    const wantAI=new Set();
    if(RS.aheadAI!==false&&llmOn()&&ps.length){
