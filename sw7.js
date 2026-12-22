@@ -1,4 +1,4 @@
-const V='brd7-v7-7',FILES=['v7.html','manifest7.json','icon7-192.png','icon7-512.png'];
+const V='brd7-v7-8',FILES=['v7.html','manifest7.json','icon7-192.png','icon7-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(async c=>{await Promise.all(FILES.map(f=>c.add(f).catch(()=>{})));try{await c.add('my-glossary.txt')}catch(x){}}).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k.startsWith('brd7-')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

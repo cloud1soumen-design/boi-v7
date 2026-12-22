@@ -89,7 +89,7 @@ sup.fn{color:var(--fn);font-weight:700;font-size:.72em;line-height:0;cursor:poin
  <button id="bGl">🧠 সেটিং</button>
  <button id="bGpt" class="p">💬 ChatGPT</button>
  <button id="bPg">📄 পুরো পাতা GPT</button>
-</div><div id="selb"><button class="p" id="selbtn">💬 জিজ্ঞাসা</button><button id="seladd">➕ শব্দকোষ</button><button id="selhl">🖍</button><button id="selrd">🔊 ইংরেজিতে পড়ুক</button></div><div id="toast"></div><div id="tip"></div>
+</div><div id="selb"><button class="p" id="selbtn">💬 জিজ্ঞাসা</button><button id="seladd">➕ শব্দকোষ</button><button id="selhl">🖍</button><button id="selrd">🔊 উচ্চারণ</button></div><div id="toast"></div><div id="tip"></div>
 <script>/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
@@ -3243,7 +3243,7 @@ function openHL(){
 
 // ---- শোনা (TTS)
 let ttsOn=false,ttsI=0,ttsRate=+(ls.get('ttsr')||1),ttsAuto=ls.get('ttsa')==='1',ttsPaused=false,ttsHeld=null;
-let ttsPitch=+(ls.get('ttsp')||1),ttsGapLv=+(ls.get('ttsg')||1),ttsEn=ls.get('ttse')!=='0',ttsBr=ls.get('ttsbr')!=='0',ttsNW=ls.get('ttsnw')!=='0',ttsPunc=ls.get('ttspn')!=='0',ttsHl=ls.get('ttshl')||'sw',ttsExact=ls.get('ttsex')==='1',ttsGapCustom=(()=>{try{const o=JSON.parse(ls.get('ttsgp')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),ttsCur=null,ttsRatio=(+ls.get('ttsratio')||1),ttsCps1=(+ls.get('ttscps')||14),ttsLat=0,ttsCalN=0,ttsLens={},ttsEtaT=null,ttsMeasuring=false,ttsMeasProg='',ttsHum=ls.get('ttshm')!=='0',ttsGen=0,ttsKeep=[],ttsSetOpen=false;
+let ttsPitch=+(ls.get('ttsp')||1),ttsGapLv=+(ls.get('ttsg')||1),ttsEn=ls.get('ttse')!=='0',ttsBr=ls.get('ttsbr')!=='0',ttsPh=ls.get('ttsph')==='1',ttsNW=ls.get('ttsnw')!=='0',ttsPunc=ls.get('ttspn')!=='0',ttsHl=ls.get('ttshl')||'sw',ttsExact=ls.get('ttsex')==='1',ttsGapCustom=(()=>{try{const o=JSON.parse(ls.get('ttsgp')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),ttsCur=null,ttsRatio=(+ls.get('ttsratio')||1),ttsCps1=(+ls.get('ttscps')||14),ttsLat=0,ttsCalN=0,ttsLens={},ttsEtaT=null,ttsMeasuring=false,ttsMeasProg='',ttsHum=ls.get('ttshm')!=='0',ttsGen=0,ttsKeep=[],ttsSetOpen=false;
 const ttsVoices=()=>{try{return speechSynthesis.getVoices()||[]}catch(e){return[]}};
 function ttsScore(v){
  let s=0;const n=(v.name||'')+' '+(v.voiceURI||'');
@@ -3295,16 +3295,23 @@ function ttsNumbers(t){
 // ---- আমার উচ্চারণ-তালিকা: বাংলা শব্দ/বাক্যাংশের জায়গায় ইংরেজি পড়া ----
 const ttsSubs=()=>{try{const a=JSON.parse(ls.get('ttssub')||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
 const ttsSubSave=a=>ls.set('ttssub',JSON.stringify(a.slice(0,300)));
+const PHB='(?<![\\u0980-\\u09FF])',PHA='(?=(?:ের|েরা|দের|কে|ে|তে|টি|টা|গুলো|গুলি|ও|ই)?(?![\\u0980-\\u09FF]))';
+// v7.3: স্বাভাবিক উচ্চারণ নিয়ম (পরীক্ষামূলক, ডিফল্ট বন্ধ)
+const TTS_PHW=[['ভ্রম','ভ্রোম'],['ক্রম','ক্রোম'],['শ্রম','শ্রোম'],['পরিশ্রম','পরিশ্রোম'],['বিক্রম','বিক্রোম'],['অতিক্রম','অতিক্রোম']];
+function ttsPhon(t){
+ TTS_PHW.forEach(([a,b])=>{t=t.replace(new RegExp(PHB+a+PHA,'g'),b)});
+ return t.replace(/ত্ম/g,'ত্ত').replace(/দ্ম/g,'দ্দ');
+}
 function ttsApplySubs(t){
  ttsSubs().slice().sort((x,y)=>y.bn.length-x.bn.length).forEach(s=>{
   if(!s.bn||!s.en)return;
   const re=new RegExp(s.bn.trim().split(/\s+/).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s+'),'g');
-  t=t.replace(re,' '+s.en+' ');
+  if(s.p)t=t.replace(new RegExp(PHB+re.source+PHA,'g'),()=>s.en);else t=t.replace(re,' '+s.en+' ');
  });
  return t;
 }
 function ttsClean(t){
- t=ttsApplySubs(String(t||''));
+ t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);
  t=t.replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g,'').replace(/\[\d{1,3}\]/g,'');
  if(ttsBr)t=t.replace(/\s*[\(\[][^\)\]\u0980-\u09FF]*[A-Za-z][^\)\]\u0980-\u09FF]*[\)\]]/g,'');
  t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,' — ').replace(/\.{3}|…/g,'… ');
@@ -3754,9 +3761,9 @@ function ttsEtaSheet(){
  ttsLensGet().then(draw);
 }
 let ttsSamp=0;
-function ttsSample(){
+function ttsSample(demoTxt){
  try{speechSynthesis.cancel()}catch(e){}
- const my=++ttsSamp,txt=ttsClean('আজ আমরা মনের স্বাভাবিক অবস্থা নিয়ে আলোচনা করব (nature of mind)। এটাকে বলা হয় Rigpa; বাংলায় বলা যায়, মূল জ্ঞান। সে বলল, “আমি অবশ্যই যাব, কিন্তু আজ নয়।” কষ্টের কথা মনে পড়লে মন ভারী হয়। ২০২৬ সালে বইটি প্রকাশিত হয়, মোট 12টি অধ্যায়ে। তুমি কি এটা বুঝতে পেরেছ? দারুণ! এবার শুরু করা যাক…');
+ const my=++ttsSamp,txt=ttsClean(typeof demoTxt==='string'?demoTxt:'আজ আমরা মনের স্বাভাবিক অবস্থা নিয়ে আলোচনা করব (nature of mind)। এটাকে বলা হয় Rigpa; বাংলায় বলা যায়, মূল জ্ঞান। সে বলল, “আমি অবশ্যই যাব, কিন্তু আজ নয়।” কষ্টের কথা মনে পড়লে মন ভারী হয়। ২০২৬ সালে বইটি প্রকাশিত হয়, মোট 12টি অধ্যায়ে। তুমি কি এটা বুঝতে পেরেছ? দারুণ! এবার শুরু করা যাক…');
  const chunks=ttsChunks(txt);let k=0;
  tpAnnotate(chunks,{hd:false,hdLvl:3,dlgPara:false,domEmph:[]});
  const alive=()=>my===ttsSamp,say=()=>{if(!alive()||k>=chunks.length)return;const c=chunks[k++],isLast=k>=chunks.length;c.t=c.t.replace(/\u0001/g,'.');ttsSay(tpEmphRuns(ttsRuns(c.t+(c.keep||'')),c),isLast?0:ttsGapMs(c.mk,false,c.t.length)+tpExtra(c),say,alive,ttsPros(c,false))};
@@ -3771,16 +3778,36 @@ function ttsPron(sel,blk){
  const ex=ttsSubs().find(x=>x.bn===phrase);if(ex)guess=ex.en;
  const words=[...new Set(para.match(/[A-Za-z][A-Za-z'\u2019\-]*/g)||[])].slice(0,90);
  const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
- w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6"><b>🔊 এই অংশ ইংরেজিতে পড়ুক</b><br>বাংলা অংশ: <b id="pnb"></b></div><input id="pne" class="gi" placeholder="ইংরেজিতে যা পড়বে (যেমন: pointing out instruction)"><div style="font-size:12px;color:var(--mut);margin:4px 0">মূল লেখার শব্দ থেকে ট্যাপ করে বাছতে পারেন:</div><div id="pnw" style="display:flex;flex-wrap:wrap;gap:4px;max-height:28vh;overflow:auto"></div><div class="tg" style="margin-top:8px"><button id="pnp">▶ শুনুন</button><button class="p" id="pns">সেভ</button>'+(ex?'<button id="pnd">🗑 তালিকা থেকে সরান</button>':'')+'<button id="pnx">বাতিল</button></div><div style="font-size:12px;color:var(--mut);margin-top:6px">সেভ করলে সব বইয়ের শোনার সময় এই বাংলা অংশের জায়গায় ইংরেজিটা পড়া হবে। লেখা যেমন আছে তেমনই থাকবে।</div></div>';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6"><b>🔊 এই অংশ যেভাবে পড়বে</b><br>বাংলা অংশ: <b id="pnb"></b></div><input id="pne" class="gi" placeholder="যা পড়বে: ইংরেজি, অথবা বাংলায় উচ্চারণ-মতো বানান (যেমন: ভ্রোম)"><div class="tg" style="margin:6px 0"><button id="pnm">🎤 মুখে বলুন</button></div><div id="pna" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px"></div><div style="font-size:12px;color:var(--mut);margin:4px 0">মূল লেখার ইংরেজি শব্দ থেকে ট্যাপ করে বাছতে পারেন:</div><div id="pnw" style="display:flex;flex-wrap:wrap;gap:4px;max-height:28vh;overflow:auto"></div><div class="tg" style="margin-top:8px"><button id="pnp">▶ শুনুন</button><button class="p" id="pns">সেভ</button>'+(ex?'<button id="pnd">🗑 তালিকা থেকে সরান</button>':'')+'<button id="pnx">বাতিল</button></div><div style="font-size:12px;color:var(--mut);margin-top:6px">সেভ করলে সব বইয়ের শোনার সময় এই বাংলা অংশের জায়গায় ইংরেজিটা পড়া হবে। লেখা যেমন আছে তেমনই থাকবে।</div></div>';
  document.body.append(w);
  w.querySelector('#pnb').textContent=phrase;w.querySelector('#pne').value=guess;
  const box=w.querySelector('#pnw');
  words.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.cssText='padding:3px 9px;font-size:13px';b.onclick=()=>{const i=w.querySelector('#pne');i.value=(i.value.trim()+' '+x).trim()};box.append(b)});
- w.querySelector('#pnp').onclick=()=>{const en=w.querySelector('#pne').value.trim();if(!en)return;try{speechSynthesis.cancel()}catch(e){}ttsSay([{t:en,en:!!ttsEnV()}],0,()=>{},()=>true,{rate:ttsRate,pitch:ttsPitch})};
+ w.querySelector('#pnp').onclick=()=>{const en=w.querySelector('#pne').value.trim();if(!en)return;try{speechSynthesis.cancel()}catch(e){}ttsSay([{t:en,en:/[A-Za-z]/.test(en)&&!!ttsEnV()}],0,()=>{},()=>true,{rate:ttsRate,pitch:ttsPitch})};
  w.querySelector('#pnx').onclick=()=>w.remove();
+  w.querySelector('#pnm').onclick=()=>{
+   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+   if(!SR){toast('এই ব্রাউজারে মুখে বলে লেখা চলে না। Chrome-এ চেষ্টা করুন',4500);return}
+   try{speechSynthesis.cancel()}catch(e){}
+   const b=w.querySelector('#pnm'),A=w.querySelector('#pna');
+   let r;try{r=new SR()}catch(e){toast('মাইক চালু করা গেল না',3500);return}
+   r.lang='bn-IN';r.interimResults=false;r.maxAlternatives=5;
+   b.textContent='🎙 শুনছি… বলুন';b.disabled=true;
+   const fin=()=>{b.textContent='🎤 মুখে বলুন';b.disabled=false};
+   r.onresult=ev=>{
+    const alts=Array.from(ev.results[0]||[]).map(x=>String(x.transcript||'').trim()).filter(Boolean);
+    const u=[...new Set(alts)];if(!u.length)return;
+    w.querySelector('#pne').value=u[0];A.textContent='';
+    u.forEach(x=>{const q=document.createElement('button');q.textContent=x;q.style.cssText='padding:3px 9px;font-size:13px';q.onclick=()=>{w.querySelector('#pne').value=x};A.append(q)});
+    if(u.length===1&&u[0]===phrase)toast('ফোন একই বানানই লিখে দিল, তাই উচ্চারণ বদলাবে না। বানান বদলে লিখুন',6000);
+   };
+   r.onerror=ev=>{fin();toast(ev.error==='not-allowed'||ev.error==='service-not-allowed'?'মাইকের অনুমতি দিন':ev.error==='no-speech'?'কিছু শোনা যায়নি, আবার চেষ্টা করুন':'মুখে বলা কাজ করেনি ('+ev.error+')',4000)};
+   r.onend=fin;
+   try{r.start()}catch(e){fin();toast('মাইক চালু করা গেল না',3500)}
+  };
  w.querySelector('#pns').onclick=()=>{
-  const en=w.querySelector('#pne').value.trim();if(!en){toast('ইংরেজি লিখুন বা শব্দ বাছুন');return}
-  const a=ttsSubs().filter(x=>x.bn!==phrase);a.unshift({bn:phrase,en});ttsSubSave(a);w.remove();toast('✅ সেভ হয়েছে। এখন থেকে "'+phrase+'" জায়গায় "'+en+'" পড়া হবে',4500);
+  const en=w.querySelector('#pne').value.trim();if(!en){toast('কীভাবে পড়বে লিখুন, বলুন বা শব্দ বাছুন');return}
+  const a=ttsSubs().filter(x=>x.bn!==phrase);a.unshift(/[A-Za-z]/.test(en)?{bn:phrase,en}:{bn:phrase,en,p:1});ttsSubSave(a);w.remove();toast('✅ সেভ হয়েছে। এখন থেকে "'+phrase+'" জায়গায় "'+en+'" পড়া হবে',4500);
  };
  if(ex)w.querySelector('#pnd').onclick=()=>{ttsSubSave(ttsSubs().filter(x=>x.bn!==phrase));w.remove();toast('তালিকা থেকে সরানো হয়েছে',3000)};
 }
@@ -3811,8 +3838,9 @@ function ttsSettings(){
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsnw"> সংখ্যা কথায় পড়ুক (১২৩৪ → এক হাজার দুইশো চৌত্রিশ, সাল আলাদা নিয়মে)</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tse"> ইংরেজি শব্দ ইংরেজি কণ্ঠে পড়ুক'+(ttsEnV()?'':' (ফোনে ইংরেজি কণ্ঠ নেই)')+'</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsb"> বন্ধনীর ইংরেজি বাদ দিয়ে পড়ুক, যেমন "রিগপা (Rigpa)"</label>'
- +'<div class="tg"><button class="p" id="tst">▶ নমুনা শুনুন</button> <button id="tsres">ডিফল্টে ফিরুন</button></div>'
- +'<div style="margin-top:10px"><b>🔤 আমার উচ্চারণ-তালিকা</b><div style="font-size:12px;color:var(--mut)">বইয়ে বাংলা অংশ বেছে 🔊 ইংরেজিতে পড়ুক চাপলে এখানে জমা হয়।</div><div id="tssl"></div></div>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsph"> 🗣 স্বাভাবিক উচ্চারণ নিয়ম (পরীক্ষামূলক)</label><div style="font-size:12px;color:var(--mut);margin:0 0 6px 22px">আত্মা → আত্তা, পদ্ম → পদ্দ, ভ্রম → ভ্রোম, ক্রম → ক্রোম, শ্রম → শ্রোম (পরিশ্রম, বিক্রম, অতিক্রমও)। শুধু পড়ার সময় বদলায়, পর্দার বানান একই থাকে। আপনার নিজের তালিকা এর আগে কাজ করে।</div><div class="tg"><button id="tsphd">▶ এই শব্দগুলো শুনুন</button></div>'
+  +'<div class="tg"><button class="p" id="tst">▶ নমুনা শুনুন</button> <button id="tsres">ডিফল্টে ফিরুন</button></div>'
+ +'<div style="margin-top:10px"><b>🔤 আমার উচ্চারণ-তালিকা</b><div style="font-size:12px;color:var(--mut)">বইয়ে শব্দ বা অংশ বেছে 🔊 উচ্চারণ চাপলে এখানে জমা হয়।</div><div id="tssl"></div></div>'
  +'<div style="font-size:13px;color:var(--mut);margin-top:6px;white-space:normal">কণ্ঠের মান ফোনের ওপর নির্ভর করে। "নেটওয়ার্ক" কণ্ঠ সাধারণত বেশি স্বাভাবিক।</div><div style="height:70px"></div>';
  if(cur&&vs.some(v=>v.voiceURI===cur.voiceURI))$('#tsv').value=cur.voiceURI;
  $('#tsr').value=ttsRate;$('#tsrv').textContent=ttsRate.toFixed(2);
@@ -3828,6 +3856,8 @@ function ttsSettings(){
  $('#tsg').onchange=()=>{ttsGapLv=+$('#tsg').value;ls.set('ttsg',String(ttsGapLv))};
  $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
  $('#tsb').onchange=()=>{ttsBr=$('#tsb').checked;ls.set('ttsbr',ttsBr?'1':'0')};
+ $('#tsph').checked=ttsPh;$('#tsph').onchange=()=>{ttsPh=$('#tsph').checked;ls.set('ttsph',ttsPh?'1':'0')};
+ $('#tsphd').onclick=()=>ttsSample('ভ্রম, ক্রম, শ্রম। আত্মা, পদ্ম, পরিশ্রম। এই ভ্রম থেকে মুক্তি, ক্রম অনুযায়ী পরিশ্রম, আর আত্মার উপলব্ধি।');
  ['m','emo','pause','para','qn','emph','breath','head','dlg'].forEach(k=>{const el=$('#pe_'+k);el.checked=!!TPcfg[k];el.onchange=()=>{TPcfg[k]=el.checked?1:0;ls.set('ttspe',JSON.stringify(TPcfg))}});
  $('#pe_view').onclick=tpPreview;
  $('#tshl').onchange=()=>{ttsHl=$('#tshl').value;ls.set('ttshl',ttsHl);if(ttsHl==='off')ttsClearHL()};
@@ -3837,7 +3867,7 @@ function ttsSettings(){
  $('#tsnw').onchange=()=>{ttsNW=$('#tsnw').checked;ls.set('ttsnw',ttsNW?'1':'0')};
  $('#tshm').onchange=()=>{ttsHum=$('#tshm').checked;ls.set('ttshm',ttsHum?'1':'0')};
  $('#tst').onclick=ttsSample;
- $('#tsres').onclick=()=>{['ttsv','ttsp','ttsg','ttse','ttsbr','ttsnw','ttshm','ttspn','ttshl','ttsex'].forEach(k=>ls.set(k,''));ttsHl='sw';ttsExact=false;ttsPitch=1;ttsGapLv=1;ttsEn=true;ttsBr=true;ttsNW=true;ttsHum=true;ttsPunc=true;ttsSettings()};
+ $('#tsres').onclick=()=>{['ttsv','ttsp','ttsg','ttse','ttsbr','ttsnw','ttshm','ttspn','ttshl','ttsex'].forEach(k=>ls.set(k,''));ttsHl='sw';ttsExact=false;ttsPitch=1;ttsGapLv=1;ttsEn=true;ttsBr=true;ttsNW=true;ttsHum=true;ttsPunc=true;ls.set('ttsph','');ttsPh=false;ttsSettings()};
  const L=$('#tssl'),subs=ttsSubs();
  if(!subs.length){L.textContent='এখনো কিছু নেই।';L.style.cssText='font-size:13px;color:var(--mut)'}
  subs.forEach(x=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:center;margin:4px 0;font-size:14px';const sp=document.createElement('span');sp.style.flex='1';sp.textContent=x.bn+' → '+x.en;const d=document.createElement('button');d.textContent='✕';d.onclick=()=>{ttsSubSave(ttsSubs().filter(y=>y.bn!==x.bn));ttsSettings()};r.append(sp,d);L.append(r)});
@@ -4294,7 +4324,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.2';
+const APPV='7.3';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
