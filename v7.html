@@ -3332,8 +3332,19 @@ function ttsApplySubs(t){
  });
  return t;
 }
+// v7.5: বড় হাতের ইংরেজি শিরোনাম (THE AGREEMENT TO DISAGREE) বানান করে নয়, সাধারণ শব্দের মতো পড়ুক।
+// ছোট অ্যাক্রোনিম (AI, USA, DNA, NASA) আর রোমান সংখ্যা (XIV) যেমন আছে তেমনই থাকে
+const TTS_STOPW=/^(THE|OF|AND|TO|IN|ON|AT|FOR|IS|ARE|WAS|WITH|BY|AN|A|OR|AS|FROM|NOT|BE|THIS|THAT|IT|ITS|WE|OUR|YOU|YOUR|HOW|WHAT|WHY|WHO|WHEN)$/;
+function ttsCaps(t){
+ return t.replace(/\b[A-Z][A-Z'’\-]*(?:[ \t]+[A-Z][A-Z'’\-]*)*\b/g,run=>{
+  const ws=run.split(/\s+/),lg=Math.max(...ws.map(w=>w.replace(/[^A-Z]/g,'').length));
+  if(ws.length<2){if(lg<5)return run}
+  else if(lg<5&&!ws.some(w=>TTS_STOPW.test(w.replace(/[^A-Z]/g,''))))return run;
+  return ws.map(w=>/^[IVXLCDM]{2,}$/.test(w)?w:w.toLowerCase()).join(' ');
+ });
+}
 function ttsClean(t){
- t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);
+ t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);t=ttsCaps(t);
  t=t.replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g,'').replace(/\[\d{1,3}\]/g,'');
  if(ttsBr)t=t.replace(/\s*[\(\[][^\)\]\u0980-\u09FF]*[A-Za-z][^\)\]\u0980-\u09FF]*[\)\]]/g,'');
  t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,' — ').replace(/\.{3}|…/g,'… ');
@@ -3462,6 +3473,14 @@ function tpAnnotate(chunks,ctx){
  if(!TPcfg.m){chunks.forEach(c=>{c.ins=null});return}
  const by={};chunks.forEach(c=>{(by[c.si]=by[c.si]||[]).push(c)});
  const sids=Object.keys(by).map(Number).sort((a,b)=>a-b),SN=sids.length;
+  // v7.5: অনুবাদে একটা বাক্য 'যে/যা…' দিয়ে শুরু হয়ে দাঁড়িতে থেমে 'তা/সেই…' দিয়ে চলে। সেই দাঁড়ি কমা-র মতো পড়া হয় (থামা ছোট, সুর নামে না)
+  if(tpOn('pause'))sids.forEach((si,ix)=>{
+   if(!ix)return;
+   const A=by[sids[ix-1]],B=by[si],la=A[A.length-1];
+   if(la.mk!=='f'||la.keep)return;
+   const ta=A.map(c=>c.t).join(' '),tb=B[0].t;
+   if(ta.length<260&&/(^|\s)(যে|যা|যিনি|যাঁরা|যারা|যেখানে|যতটা)(\s|$)/.test(ta)&&/^(তা|তাকে|তাই|তখন|সেই|সেটা|সেটি|সে|তিনি|তেমন|ততটা|তেমনি)(\s|$)/.test(tb))la.mk='c';
+  });
  sids.forEach((si,ix)=>{
   const g=by[si],text=g.map(c=>c.t).join(' '),last=g[g.length-1];
   const q=last.mk==='q'||/\?/.test(last.keep||''),ex=last.mk==='x'||/!/.test(last.keep||'');
@@ -4346,7 +4365,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.4';
+const APPV='7.6';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
@@ -4664,7 +4683,7 @@ function retryTick(){
  }
  if(LKM==='two'&&trRun===0&&!preBusy&&!upBusy)upgradePend();
  if(aheadPend&&navigator.onLine&&trRun===0&&!preBusy&&Date.now()>=nextAhead){aheadN++;nextAhead=Date.now()+Math.min(120000,10000*aheadN);aheadPump()}
- cjResume();glAuto();autoDial();
+ cjResume();glAuto();autoDial();gapSweep();
 }
 function cjResume(){
  const j=cjGet();if(!j||chapBusy||preBusy||!book)return;
@@ -4693,7 +4712,86 @@ async function autoDial(){
  }catch(e){adNext=Date.now()+60000}
  finally{adBusy=false;if(/^🔁 অটো ডায়াল: AI-তে পাঠানো/.test(lastAhTxt||''))setAh('')}
 }
-window.addEventListener('online',()=>{adNext=0;nextRetry=0;retryN=0;retryTick()});
+// ===== v7.5: AI-ফাঁক পরীক্ষা =====
+// আগাম পাতা ও অফলাইন-বইয়ে কোনো কারণে (কোটা শেষ, সংযোগ গেছে, AI উত্তর দেয়নি) যে অংশ AI-তে যায়নি, অ্যাপ নিজে খুঁজে পাঠায়।
+// v7.6: Google-এ পড়ে থাকা (AI-তে না-যাওয়া) প্রতিটা অংশই ধরে, সহজ হোক বা কঠিন। পাতার ভেতরে কঠিনটা আগে; পাতার ক্রমে কাছেরটা আগে, তারপর বাকি বই।
+// যে অংশে একবার AI হয়ে গেছে (লকে বা জমা), সেটা আর কখনো পাঠায় না।
+// বর্তমান পাতা আগের মতোই upgradePend সামলায়। একই অংশ ৩ বারের বেশি চেষ্টা করে না।
+let gsBusy=false,gsNext=0,gsFail=0;const gsOK=new Set(),gsTry={};
+const gsLetter=t=>/[A-Za-z\u0900-\u097F\u0980-\u09FF]/.test(t);
+async function gsInspect(k0,p){
+ let ps=[];try{ps=await book.get(p)}catch(e){}
+ if(!ps.length)return null;
+ const L0=await pget('pl:'+k0+':'+p);
+ const L=(L0&&Array.isArray(L0.p)&&Array.isArray(L0.h)&&Array.isArray(L0.ai)&&L0.p.length===ps.length&&ps.every((t,i)=>hk(t)===L0.p[i]))?L0:null;
+ const items=[],repair=[],dr={};let doneN=0;
+ for(let i=0;i<ps.length;i++){
+  const q=ps[i];if(!gsLetter(q))continue;
+  const hh=hk(q);
+  if((await pget('lk:'+hh))||(await pget('mp:'+hh))!=null){doneN++;items.push({i,s:hardScore(q,''),done:true});continue}
+  const au=await pget('au:'+hh),c=await pget(pk(q));
+  const isAI=!!(au&&au.ai)||!!(L&&L.ai[i]);
+  const has=c!=null&&String(c).trim()!==''&&!cutCheck(q,String(c));
+  if(!isAI&&has)repair.push({i,v:String(c)});
+  const done=isAI||has;if(done)doneN++;
+  dr[i]=(au&&au.h!=null)?au.h:(L?L.h[i]:'');
+  items.push({i,s:hardScore(q,''),done,n:(q.match(/[A-Za-z\u0900-\u097F\u0980-\u09FF]/g)||[]).length});
+ }
+ const need=items.filter(x=>!x.done&&x.n>=3&&(gsTry[hk(ps[x.i])]||0)<3).sort((a,b)=>b.s-a.s).map(x=>x.i);
+ return{ps,L,need,repair,dr};
+}
+async function gsApply(r,p,k0,list){
+ for(const x of list){
+  const v=esc(x.v);
+  pset('au:'+hk(r.ps[x.i]),{h:v,ai:true,gv:gver,at:Date.now()});
+  if(r.L){r.L.h[x.i]=v;r.L.ai[x.i]=true;if(r.L.pend)r.L.pend[x.i]=false}
+ }
+ if(r.L&&list.length){
+  const soft=LKM==='two'&&(!r.L.ai.some(Boolean)||!!(r.L.pend&&r.L.pend.some(Boolean)));
+  r.L.soft=soft;r.L.at=Date.now();pset('pl:'+k0+':'+p,r.L);pliSetK(k0,p,r.L.auto,true,soft);
+ }
+}
+async function gapSweep(){
+ if(gsBusy||!adOn()||!book||!navigator.onLine||!llmOn()||!aiFinal())return;
+ if(Date.now()<gsNext||trRun>0||preBusy||chapBusy||ugRun||upBusy||adBusy||aheadPend)return;
+ gsBusy=true;const k0=key,sig='v76:'+gver;
+ try{
+  const W=Math.max(1,RS.ahead||1),locked=new Set(pliGet().map(x=>x.pos)),order=[];
+  for(let p=pos+1;p<total;p++)order.push(p);
+  for(let p=0;p<pos;p++)order.push(p);
+  let seen=0;
+  for(const p of order){
+   if(key!==k0||!navigator.onLine)break;
+   const ck=k0+':'+p+':'+sig;if(gsOK.has(ck))continue;
+   const near=p>pos&&p<=pos+W;
+   if(!locked.has(p)&&!(near&&aheadDone[k0+':'+p]))continue;
+   if(++seen>30)break;
+   const r=await gsInspect(k0,p);
+   if(!r||(!r.need.length&&!r.repair.length)){gsOK.add(ck);continue}
+   const fix=r.repair.slice();
+   const pick=r.need.slice(0,6);// এক চক্রে সর্বোচ্চ ৬টা; বাকিগুলো পরের চক্রে, আস্তে আস্তে
+   if(pick.length){
+    const tx=pick.map(i=>r.ps[i]);tx.forEach(t=>{const h=hk(t);gsTry[h]=(gsTry[h]||0)+1});
+    setAh('🔎 ফাঁক-পরীক্ষা: পাতা '+(p+1)+'-এর '+tx.length+'টি অংশ AI-তে পাঠানো হচ্ছে');
+    const out=await gemTr(tx,3500,1,REF?pick.map(i=>h2t(r.dr[i]||'')):undefined);
+    pick.forEach((i,j)=>{const v=out&&out[j];if(v!=null&&String(v).trim()&&!cutCheck(r.ps[i],String(v)))fix.push({i,v:String(v)})});
+   }
+   if(key!==k0)break;
+   await gsApply(r,p,k0,fix);
+   if(fix.length>=pick.length+r.repair.length&&r.need.length<=6)gsOK.add(ck);
+   gsFail=0;gsNext=Date.now()+(gp==='gemini'?(near?6000:12000):(near?2000:4000));
+   if(fix.length){setAh('🔎 ফাঁক-পরীক্ষা: পাতা '+(p+1)+'-এ '+fix.length+'টি অংশ AI-তে যোগ হলো');setTimeout(()=>{if(/^🔎 ফাঁক-পরীক্ষা/.test(lastAhTxt||''))setAh('')},8000)}
+   else if(/^🔎 ফাঁক-পরীক্ষা/.test(lastAhTxt||''))setAh('');
+   if(p===pos&&trRun===0){try{await show();translateAll()}catch(e){}}
+   return;
+  }
+  gsNext=Date.now()+(seen>30?2000:30000);
+ }catch(e){
+  gsFail++;gsNext=Date.now()+Math.min(300000,30000*gsFail);
+  if(/^🔎 ফাঁক-পরীক্ষা/.test(lastAhTxt||''))setAh('');
+ }finally{gsBusy=false}
+}
+window.addEventListener('online',()=>{adNext=0;gsNext=0;nextRetry=0;retryN=0;retryTick()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){nextRetry=0;retryTick()}});
 setInterval(retryTick,10000);
 // ৩) বড় অধ্যায়: AI কোটা অনুযায়ী অংশে অংশে
