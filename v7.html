@@ -3072,18 +3072,18 @@ function openRS(){
  <select class="gi" id="rpi"><option value="auto">মূল পাতার ছবি (PDF): যেখানে ছবি আছে শুধু সেখানে</option><option value="always">মূল পাতার ছবি (PDF): সব পাতায়</option><option value="off">মূল পাতার ছবি (PDF): বন্ধ</option></select>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rbi"> EPUB/MOBI-র ছবি লেখার মাঝে দেখান</label>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rai"> আগে থেকে AI-ও চালাও (কোটা লাগে, শুধু কঠিন অংশে)</label>
- <label style="display:block;margin:6px 0"><input type="checkbox" id="rad"> 🔁 অটো ডায়াল: AI দিয়ে অনুবাদ না হলে নিজে থেকে AI-তে পাঠাও</label><div id="rad2" style="font-size:12.5px;color:var(--mut);margin:-2px 0 8px 22px;line-height:1.6"></div>
+ <label style="display:block;margin:6px 0"><input type="checkbox" id="rad"> 🔁 অটো ডায়াল: AI দিয়ে অনুবাদ না হলে নিজে থেকে AI-তে পাঠাও</label><div id="rad2" style="font-size:12.5px;color:var(--mut);margin:-2px 0 8px 22px;line-height:1.6"></div><label style="display:block;margin:6px 0"><input type="checkbox" id="rgs"> 🔎 ফাঁক-পরীক্ষা: Google-এ পড়ে থাকা অংশ ধীরে ধীরে AI-তে পাঠাও</label><label style="display:block;margin:6px 0 6px 22px"><input type="checkbox" id="rgb"> ↩ আগের (পিছনের) পাতাও দেখো</label><div style="margin:2px 0 4px 22px;font-size:13px">দিনে সর্বোচ্চ <input type="number" id="rgc" min="0" max="999" style="width:70px"> বার <span style="color:var(--mut)">(০ = সীমাহীন; প্রতিবারে ≤৬ অংশ)</span></div><div id="rgn" style="font-size:12.5px;color:var(--mut);margin:0 0 8px 22px;line-height:1.6"></div>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="ril"> বাক্য-পাশাপাশি (মূল ও অনুবাদ বাক্য ধরে)</label>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rsw"> আঙুল টেনে (সোয়াইপ) পাতা বদল</label>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rwk"> পড়ার সময় স্ক্রিন বন্ধ হতে দেবে না</label>
  <button id="rfs">⛶ পুরো স্ক্রিন</button> <button id="rcl">বন্ধ করুন</button>`;
  $('#rth').value=RS.theme;$('#rfo').value=RS.font;$('#rlh').value=String(RS.lh);$('#rw').value=String(RS.w);$('#rah').value=String(RS.ahead);
  {const rb=$('#rbp');rb.innerHTML=presOpts();rb.value=ls.get('bpl')||'phil';rb.onchange=()=>applyPreset(rb.value)}
- $('#rpi').value=RS.pgimg||'auto';$('#rbi').checked=RS.bkimg!==false;$('#rai').checked=RS.aheadAI!==false;$('#rad').checked=RS.autoDial!==false;{const n=book?ugCount().length:0;$('#rad2').textContent='পরের পাতা ও অফলাইন-মোডে Google-এ লক হয়ে থাকা (🔒) পাতা এক এক করে নিজে থেকে AI-তে যায়। কোটা শেষ হলে থামে, ফিরলে নিজে চালু হয়। 🅲/🅳 নিয়মে কাজ করে।'+(book?' এখন অপেক্ষায়: '+n+'টি পাতা।':'')}$('#ril').checked=ilOn;$('#rsw').checked=RS.swipe;$('#rwk').checked=RS.wake;
+ $('#rpi').value=RS.pgimg||'auto';$('#rbi').checked=RS.bkimg!==false;$('#rai').checked=RS.aheadAI!==false;$('#rad').checked=RS.autoDial!==false;$('#rgs').checked=RS.gsOn!==false;$('#rgb').checked=!!RS.gsBack;$('#rgc').value=String(gsCap());{const c=gsCap(),n=gsDayN();$('#rgn').textContent='আজ '+n+' বার গেছে'+(c?' (সীমা '+c+')':'')+'। সীমা শেষ হলে বাকি কাজ কাল। পড়ার সময় আপনার নিজের পাতার অনুবাদের কোটা এতে কমে না, শুধু এই পরীক্ষার ভাগ সীমিত থাকে।'}{const n=book?ugCount().length:0;$('#rad2').textContent='পরের পাতা ও অফলাইন-মোডে Google-এ লক হয়ে থাকা (🔒) পাতা এক এক করে নিজে থেকে AI-তে যায়। কোটা শেষ হলে থামে, ফিরলে নিজে চালু হয়। 🅲/🅳 নিয়মে কাজ করে।'+(book?' এখন অপেক্ষায়: '+n+'টি পাতা।':'')}$('#ril').checked=ilOn;$('#rsw').checked=RS.swipe;$('#rwk').checked=RS.wake;
  $('#rfm').onclick=()=>{fs=Math.max(14,fs-2);applyRS()};
  $('#rfp').onclick=()=>{fs=Math.min(36,fs+2);applyRS()};
- const up=()=>{RS.theme=$('#rth').value;RS.font=$('#rfo').value;RS.lh=+$('#rlh').value;RS.w=+$('#rw').value;RS.ahead=+$('#rah').value;RS.swipe=$('#rsw').checked;RS.wake=$('#rwk').checked;RS.aheadAI=$('#rai').checked;RS.autoDial=$('#rad').checked;adNext=0;const pi0=RS.pgimg,bi0=RS.bkimg;RS.pgimg=$('#rpi').value;RS.bkimg=$('#rbi').checked;saveRS();applyRS();aheadPump();if(book&&(pi0!==RS.pgimg||bi0!==RS.bkimg))addImages(pos)};
- ['rth','rfo','rlh','rw','rah','rsw','rwk','rai','rad','rpi','rbi'].forEach(i=>$('#'+i).onchange=up);
+ const up=()=>{RS.theme=$('#rth').value;RS.font=$('#rfo').value;RS.lh=+$('#rlh').value;RS.w=+$('#rw').value;RS.ahead=+$('#rah').value;RS.swipe=$('#rsw').checked;RS.wake=$('#rwk').checked;RS.aheadAI=$('#rai').checked;RS.autoDial=$('#rad').checked;RS.gsOn=$('#rgs').checked;RS.gsBack=$('#rgb').checked;{const v=parseInt($('#rgc').value,10);RS.gsCap=(isNaN(v)||v<0)?60:v}gsNext=0;adNext=0;const pi0=RS.pgimg,bi0=RS.bkimg;RS.pgimg=$('#rpi').value;RS.bkimg=$('#rbi').checked;saveRS();applyRS();aheadPump();if(book&&(pi0!==RS.pgimg||bi0!==RS.bkimg))addImages(pos)};
+ ['rth','rfo','rlh','rw','rah','rsw','rwk','rai','rad','rgs','rgb','rgc','rpi','rbi'].forEach(i=>$('#'+i).onchange=up);
  $('#ril').onchange=()=>setIL($('#ril').checked);
  $('#rfs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){toast('পুরো স্ক্রিন চালু হয়নি')}};
  $('#rcl').onclick=()=>{sheet.style.display='none'};
@@ -3648,11 +3648,73 @@ function ttsSay(runs,gap,done,alive,pr,bd){
  };
  nx();
 }
+// ===== v7.7: পকেট মোড (পর্দা জেগে থাকে, সব স্পর্শ বন্ধ, পড়া চলতে থাকে) =====
+let pkOn=false,pkEl=null,pkTm=null,pkWl=null,pkIdle=0,pkHold=null;
+async function pkLock(){try{if(navigator.wakeLock&&!pkWl){pkWl=await navigator.wakeLock.request('screen');pkWl.addEventListener('release',()=>{pkWl=null})}}catch(e){}}
+function pkUnlock(){try{pkWl&&pkWl.release()}catch(e){}pkWl=null}
+function pkRender(){
+ if(!pkEl)return;
+ const eta=$('#ttseta');
+ pkEl.querySelector('.pkst').textContent=ttsOn?(ttsPaused?'⏸ থেমে আছে':'🔊 পড়া চলছে'):'■ পড়া শেষ বা থেমেছে';
+ pkEl.querySelector('.pketa').textContent=ttsOn&&eta?eta.textContent:'';
+ if(ttsOn){pkIdle=0;pkLock()}else{if(!pkIdle)pkIdle=Date.now();else if(Date.now()-pkIdle>30000)pkUnlock()}
+}
+function pocketOn(){
+ if(pkOn)return;pkOn=true;
+ const el=pkEl=document.createElement('div');el.id='pocket';
+ el.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;background:#000;color:#777;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;touch-action:none;user-select:none;-webkit-user-select:none;text-align:center;font-size:15px';
+ el.innerHTML='<div class="pkst" style="font-size:18px"></div><div class="pketa" style="font-size:13px;max-width:85%"></div><div id="pkbtn" style="width:104px;height:104px;border-radius:50%;border:2px solid #444;display:flex;align-items:center;justify-content:center;font-size:36px">🔐</div><div style="font-size:12.5px;max-width:85%;line-height:1.6">পকেট মোড চালু। খুলতে গোল বোতামে ২ সেকেন্ড চেপে ধরুন</div>';
+ const stop=e=>{e.preventDefault();e.stopPropagation()};
+ ['touchstart','touchmove','touchend','click','contextmenu','wheel','dblclick'].forEach(t=>el.addEventListener(t,stop,{passive:false}));
+ document.body.append(el);
+ document.documentElement.style.overscrollBehavior='none';
+ const btn=el.querySelector('#pkbtn');
+ const end=()=>{if(pkHold){clearInterval(pkHold.iv);pkHold=null}btn.style.background='';btn.style.borderColor='#444'};
+ const begin=e=>{e.preventDefault();e.stopPropagation();end();const t0=Date.now();pkHold={iv:setInterval(()=>{const f=Math.min(1,(Date.now()-t0)/2000);btn.style.background='conic-gradient(#8a8a8a '+Math.round(f*360)+'deg,#000 0)';btn.style.borderColor='#8a8a8a';if(f>=1){end();pocketOff()}},60)}};
+ btn.addEventListener('touchstart',begin,{passive:false});btn.addEventListener('touchend',end);btn.addEventListener('touchcancel',end);
+ btn.addEventListener('mousedown',begin);btn.addEventListener('mouseup',end);btn.addEventListener('mouseleave',end);
+ pkRender();pkLock();pkTm=setInterval(pkRender,1000);
+}
+function pocketOff(){
+ if(!pkOn)return;pkOn=false;
+ clearInterval(pkTm);pkTm=null;if(pkHold){clearInterval(pkHold.iv);pkHold=null}
+ try{pkEl&&pkEl.remove()}catch(e){}pkEl=null;pkIdle=0;pkUnlock();
+ document.documentElement.style.overscrollBehavior='';
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&pkOn)pkLock()});
+// ব্যাকগ্রাউন্ড/পর্দা-বন্ধে চালু রাখার চেষ্টা (পরীক্ষামূলক, ডিফল্ট বন্ধ): নিঃশব্দ অডিও + মিডিয়া-কন্ট্রোল
+let ttsBg=ls.get('ttsbg')==='1',bgAud=null;
+function bgSilentUrl(){
+ const sr=8000,n=sr*2,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+}
+function bgOn(){
+ if(!ttsBg||bgAud)return;
+ try{
+  bgAud=new Audio(bgSilentUrl());bgAud.loop=true;
+  const pr=bgAud.play();if(pr&&pr.catch)pr.catch(()=>{});
+  if('mediaSession' in navigator){
+   const ms=navigator.mediaSession;
+   try{ms.metadata=new MediaMetadata({title:'পড়া চলছে',artist:'বাংলা বই পাঠক'})}catch(e){}
+   const hnd=(a,f)=>{try{ms.setActionHandler(a,f)}catch(e){}};
+   hnd('play',()=>{const p=$('#ttsp');if(p&&ttsPaused)p.click()});
+   hnd('pause',()=>{const p=$('#ttsp');if(p&&!ttsPaused)p.click()});
+   hnd('nexttrack',()=>{const p=$('#ttsn');if(p)p.click()});
+   hnd('stop',()=>ttsStop());
+  }
+ }catch(e){bgAud=null}
+}
+function bgOff(){
+ try{bgAud&&bgAud.pause()}catch(e){}bgAud=null;
+ try{if('mediaSession' in navigator){const ms=navigator.mediaSession;ms.metadata=null;['play','pause','nexttrack','stop'].forEach(a=>{try{ms.setActionHandler(a,null)}catch(e){}})}}catch(e){}
+}
 function ttsBar(show){
  let b=$('#ttsb');
  if(!b){
   b=document.createElement('div');b.id='ttsb';
-  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><button id="ttsx">⚙</button><input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" title="গতি" style="flex:1;min-width:70px"><button id="ttsa" title="পরের পাতায় চলুক">📄→</button><div id="ttseta" style="flex-basis:100%;font-size:12px;color:var(--mut)"></div>';
+  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><button id="ttsx">⚙</button><button id="ttspk" title="পকেট মোড: পর্দা জেগে থাকে, সব স্পর্শ বন্ধ, পড়া চলে">🔐</button><input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" title="গতি" style="flex:1;min-width:70px"><button id="ttsa" title="পরের পাতায় চলুক">📄→</button><div id="ttseta" style="flex-basis:100%;font-size:12px;color:var(--mut)"></div>';
   document.body.append(b);
   $('#ttsp').onclick=()=>{
    if(!('speechSynthesis' in window))return;
@@ -3662,6 +3724,7 @@ function ttsBar(show){
   $('#ttsn').onclick=()=>{ttsGen++;try{speechSynthesis.cancel()}catch(e){}ttsI++;ttsPaused=false;$('#ttsp').textContent='⏸';setTimeout(ttsNext,80)};
   $('#tts0').onclick=ttsStop;
   $('#ttsx').onclick=ttsSettings;
+  $('#ttspk').onclick=pocketOn;
   $('#ttsr').oninput=()=>{ttsRate=+$('#ttsr').value;ttsEtaTick()};
   $('#ttsr').onchange=()=>{ttsRate=+$('#ttsr').value;ls.set('ttsr',String(ttsRate));ttsEtaTick()};
   $('#ttsa').onclick=()=>{ttsAuto=!ttsAuto;ls.set('ttsa',ttsAuto?'1':'0');$('#ttsa').classList.toggle('p',ttsAuto);toast(ttsAuto?'পাতা শেষ হলে নিজে পরের পাতায় যাবে':'পাতা শেষে থামবে',2500)};
@@ -3674,7 +3737,7 @@ function ttsBar(show){
  view.style.paddingBottom=show?(b.offsetHeight+170)+'px':'';
 }
 function ttsStop(){
- ttsOn=false;ttsPaused=false;ttsHeld=null;ttsGen++;ttsClearHL();
+ bgOff();ttsOn=false;ttsPaused=false;ttsHeld=null;ttsGen++;ttsClearHL();
  try{speechSynthesis.cancel()}catch(e){}
  ttsBar(false);
  view.querySelectorAll('.blk.speak').forEach(x=>x.classList.remove('speak'));
@@ -3683,11 +3746,11 @@ function ttsStart(from){
  if(!('speechSynthesis' in window)){toast('এই ব্রাউজারে শোনার সুবিধা নেই',5000);return}
  if(!ttsVoices().some(v=>/^bn/i.test(v.lang)))toast('বাংলা ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech-এ বাংলা ইনস্টল করুন। আপাতত ফোনের ডিফল্ট ভয়েসে চেষ্টা হচ্ছে।',7000);
  if(ls.get('tts_hint')!=='1'){ls.set('tts_hint','1');toast('যে অনুচ্ছেদে ট্যাপ করবেন, সেখান থেকে পড়া শুরু হবে',5000)}
- ttsHeld=null;ttsOn=true;ttsI=from||0;ttsBar(true);ttsNext();
+ ttsHeld=null;ttsOn=true;ttsI=from||0;ttsBar(true);bgOn();ttsNext();
 }
 function ttsFrom(i){
  if(!('speechSynthesis' in window))return;
- ttsHeld=null;ttsOn=true;ttsGen++;
+ ttsHeld=null;ttsOn=true;ttsGen++;bgOn();
  try{speechSynthesis.cancel()}catch(e){}
  ttsI=i;ttsPaused=false;ttsBar(true);
  const pb=$('#ttsp');if(pb)pb.textContent='⏸';
@@ -3880,6 +3943,7 @@ function ttsSettings(){
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tse"> ইংরেজি শব্দ ইংরেজি কণ্ঠে পড়ুক'+(ttsEnV()?'':' (ফোনে ইংরেজি কণ্ঠ নেই)')+'</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsb"> বন্ধনীর ইংরেজি বাদ দিয়ে পড়ুক, যেমন "রিগপা (Rigpa)"</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsph"> 🗣 স্বাভাবিক উচ্চারণ নিয়ম (পরীক্ষামূলক)</label><div style="font-size:12px;color:var(--mut);margin:0 0 6px 22px">আত্মা → আত্তা, পদ্ম → পদ্দ, ভ্রম → ভ্রোম, ক্রম → ক্রোম, শ্রম → শ্রোম (পরিশ্রম, বিক্রম, অতিক্রমও)। শুধু পড়ার সময় বদলায়, পর্দার বানান একই থাকে। আপনার নিজের তালিকা এর আগে কাজ করে।</div><div class="tg"><button id="tsphd">▶ এই শব্দগুলো শুনুন</button></div>'
+  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsbg"> 🎧 পর্দা বন্ধ/ব্যাকগ্রাউন্ডেও চালু রাখার চেষ্টা (পরীক্ষামূলক)</label><div style="font-size:12px;color:var(--mut);margin:0 0 6px 22px">নিঃশব্দ অডিও আর নোটিফিকেশনের কন্ট্রোল চালু রাখে, যাতে ফোন পড়া না থামায়। সব ফোনে কাজ করবে কি না নিশ্চিত নয়; না চললে 🔐 পকেট মোড ব্যবহার করুন।</div>'
   +'<div class="tg"><button class="p" id="tst">▶ নমুনা শুনুন</button> <button id="tsres">ডিফল্টে ফিরুন</button></div>'
  +'<div style="margin-top:10px"><b>🔤 আমার উচ্চারণ-তালিকা</b><div style="font-size:12px;color:var(--mut)">বইয়ে শব্দ বা অংশ বেছে 🔊 উচ্চারণ চাপলে এখানে জমা হয়।</div><div id="tssl"></div></div>'
  +'<div style="font-size:13px;color:var(--mut);margin-top:6px;white-space:normal">কণ্ঠের মান ফোনের ওপর নির্ভর করে। "নেটওয়ার্ক" কণ্ঠ সাধারণত বেশি স্বাভাবিক।</div><div style="height:70px"></div>';
@@ -3898,6 +3962,7 @@ function ttsSettings(){
  $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
  $('#tsb').onchange=()=>{ttsBr=$('#tsb').checked;ls.set('ttsbr',ttsBr?'1':'0')};
  $('#tsph').checked=ttsPh;$('#tsph').onchange=()=>{ttsPh=$('#tsph').checked;ls.set('ttsph',ttsPh?'1':'0')};
+ $('#tsbg').checked=ttsBg;$('#tsbg').onchange=()=>{ttsBg=$('#tsbg').checked;ls.set('ttsbg',ttsBg?'1':'0');if(ttsBg&&ttsOn)bgOn();else bgOff()};
  $('#tsphd').onclick=()=>ttsSample('ভ্রম, ক্রম, শ্রম। আত্মা, পদ্ম, পরিশ্রম। এই ভ্রম থেকে মুক্তি, ক্রম অনুযায়ী পরিশ্রম, আর আত্মার উপলব্ধি।');
  ['m','emo','pause','para','qn','emph','breath','head','dlg'].forEach(k=>{const el=$('#pe_'+k);el.checked=!!TPcfg[k];el.onchange=()=>{TPcfg[k]=el.checked?1:0;ls.set('ttspe',JSON.stringify(TPcfg))}});
  $('#pe_view').onclick=tpPreview;
@@ -4365,7 +4430,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.6';
+const APPV='7.7';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
@@ -4717,6 +4782,10 @@ async function autoDial(){
 // v7.6: Google-এ পড়ে থাকা (AI-তে না-যাওয়া) প্রতিটা অংশই ধরে, সহজ হোক বা কঠিন। পাতার ভেতরে কঠিনটা আগে; পাতার ক্রমে কাছেরটা আগে, তারপর বাকি বই।
 // যে অংশে একবার AI হয়ে গেছে (লকে বা জমা), সেটা আর কখনো পাঠায় না।
 // বর্তমান পাতা আগের মতোই upgradePend সামলায়। একই অংশ ৩ বারের বেশি চেষ্টা করে না।
+const gsCap=()=>RS.gsCap==null?60:RS.gsCap;
+const gsDayKey=()=>new Date().toLocaleDateString('en-CA');
+function gsDayN(){try{const o=JSON.parse(ls.get('gsday')||'{}');return o.d===gsDayKey()?(o.n|0):0}catch(e){return 0}}
+function gsDayAdd(){const n=gsDayN()+1;try{ls.set('gsday',JSON.stringify({d:gsDayKey(),n}))}catch(e){}return n}
 let gsBusy=false,gsNext=0,gsFail=0;const gsOK=new Set(),gsTry={};
 const gsLetter=t=>/[A-Za-z\u0900-\u097F\u0980-\u09FF]/.test(t);
 async function gsInspect(k0,p){
@@ -4752,13 +4821,14 @@ async function gsApply(r,p,k0,list){
  }
 }
 async function gapSweep(){
- if(gsBusy||!adOn()||!book||!navigator.onLine||!llmOn()||!aiFinal())return;
+ if(gsBusy||RS.gsOn===false||!adOn()||!book||!navigator.onLine||!llmOn()||!aiFinal())return;
+ {const c=gsCap();if(c>0&&gsDayN()>=c){gsNext=Date.now()+600000;return}}
  if(Date.now()<gsNext||trRun>0||preBusy||chapBusy||ugRun||upBusy||adBusy||aheadPend)return;
  gsBusy=true;const k0=key,sig='v76:'+gver;
  try{
   const W=Math.max(1,RS.ahead||1),locked=new Set(pliGet().map(x=>x.pos)),order=[];
   for(let p=pos+1;p<total;p++)order.push(p);
-  for(let p=0;p<pos;p++)order.push(p);
+  if(RS.gsBack)for(let p=0;p<pos;p++)order.push(p);
   let seen=0;
   for(const p of order){
    if(key!==k0||!navigator.onLine)break;
@@ -4773,6 +4843,7 @@ async function gapSweep(){
    if(pick.length){
     const tx=pick.map(i=>r.ps[i]);tx.forEach(t=>{const h=hk(t);gsTry[h]=(gsTry[h]||0)+1});
     setAh('🔎 ফাঁক-পরীক্ষা: পাতা '+(p+1)+'-এর '+tx.length+'টি অংশ AI-তে পাঠানো হচ্ছে');
+    gsDayAdd();
     const out=await gemTr(tx,3500,1,REF?pick.map(i=>h2t(r.dr[i]||'')):undefined);
     pick.forEach((i,j)=>{const v=out&&out[j];if(v!=null&&String(v).trim()&&!cutCheck(r.ps[i],String(v)))fix.push({i,v:String(v)})});
    }
