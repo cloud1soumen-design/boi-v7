@@ -376,7 +376,7 @@ async function addImages(p0){
 }
 async function openPdf(buf){
  pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([document.getElementById('pdfw').textContent],{type:'text/javascript'}));
- const d=await pdfjsLib.getDocument({data:buf}).promise;
+ const d=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
  const metaMap={},rrMap={},finMap={},fnMap={};let olP=null;
  const olFor=async i=>{if(!olP)olP=(async()=>{const m={};try{(await api.toc()).forEach(o=>{if(o.i!=null&&o.i>=0)(m[o.i]=m[o.i]||[]).push(o)})}catch(e){}return m})();return (await olP)[i]||[]};
  const api={n:d.numPages,async toc(){
@@ -971,7 +971,7 @@ function mobiCoverBlob(buf){
 }
 async function pdfCover(buf){
  if(!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([document.getElementById('pdfw').textContent],{type:'text/javascript'}));
- const d=await pdfjsLib.getDocument({data:buf}).promise;
+ const d=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
  try{
   const page=await d.getPage(1),v1=page.getViewport({scale:1}),vp=page.getViewport({scale:240/v1.width});
   const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
@@ -1286,7 +1286,9 @@ const hk=x=>{let a=5381,b=0;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);
 const idb=new Promise(res=>{try{const r=indexedDB.open('brd7',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 async function kvGet(k){const d=await idb;if(!d)return;return new Promise(r=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}})}
 async function kvDel(k){const d=await idb;if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').delete(k);if(k.startsWith('mp:')){const a='au:'+k.slice(3);try{pmem.delete(a)}catch(e){}d.transaction('kv','readwrite').objectStore('kv').delete(a)}}catch(e){}}
-async function kvSet(k,v){const d=await idb;if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
+let kvWarnAt=0;
+function kvWarn(){if(Date.now()-kvWarnAt<60000)return;kvWarnAt=Date.now();toast('⚠ ফোনে জমা রাখা যাচ্ছে না। জায়গা খালি করুন।',8000)}
+async function kvSet(k,v){const d=await idb;if(!d){kvWarn();return}try{const tx=d.transaction('kv','readwrite');tx.onabort=kvWarn;tx.objectStore('kv').put(v,k)}catch(e){kvWarn()}}
 let netFail=0;
 const segMem=new Map();
 const WBL=[['পানি','জল'],['গোসল','স্নান'],['দাওয়াত','নিমন্ত্রণ'],['খালা','মাসি'],['ফুফু','পিসি'],['খালু','মেসো'],['ফুফা','পিসে']];
@@ -1319,9 +1321,18 @@ async function tr(t,sl,tl){
   sgs=j[0].map(x=>({bn:x[0]||'',en:x[1]||''}));
  }catch(e){
   try{
-   const j=await gSlot(async()=>(await fetch('https://api.mymemory.translated.net/get?langpair='+(sl==='auto'?'en':sl)+'|'+tl+'&q='+encodeURIComponent(t.slice(0,480)))).json());
-   r=j.responseData.translatedText;
-   if((j.responseStatus!==200&&j.responseStatus!=='200')||/MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT TWO DISTINCT/i.test(String(r||'')))throw new Error('MyMemory সীমা: '+String(r||'').slice(0,60));
+    // MyMemory ছোট টুকরো নেয়: লেখা না কেটে ভাগ করে পাঠানো হয়
+    const qs=[];let rest=t;
+    while(rest.length>450){let c=rest.lastIndexOf('. ',450)+1;if(c<200)c=rest.lastIndexOf(' ',450);if(c<200)c=450;qs.push(rest.slice(0,c).trim());rest=rest.slice(c).trim()}
+    if(rest)qs.push(rest);
+    const got=[];
+    for(const q of qs){
+     const j=await gSlot(async()=>(await fetch('https://api.mymemory.translated.net/get?langpair='+(sl==='auto'?'en':sl)+'|'+tl+'&q='+encodeURIComponent(q))).json());
+     const x=j.responseData.translatedText;
+     if((j.responseStatus!==200&&j.responseStatus!=='200')||/MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT TWO DISTINCT/i.test(String(x||'')))throw new Error('MyMemory সীমা: '+String(x||'').slice(0,60));
+     got.push(x);
+    }
+    r=got.join(' ');
   }catch(e2){netFail++;throw e2}
  }
  if(tl==='bn'&&reg==='wb')r=wbFix(r);
@@ -1669,7 +1680,7 @@ async function gem(prompt,tmo){
   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),tmo||120000);let r;
   const gc={responseMimeType:'application/json',temperature:0.3,maxOutputTokens:32768};
   if(/^gemini-2\.5-flash(?!-lite)/.test(m))gc.thinkingConfig={thinkingBudget:1024};
-  try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(gk),{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:gc})})}finally{clearTimeout(to)}
+  try{r=await x8Fetch(x8k=>'https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(x8k),{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:gc})})}finally{clearTimeout(to)}
   aiCalls++;
   if(r.status===404||r.status===429){
    const tx=(await r.text().catch(()=>''));
@@ -1763,13 +1774,64 @@ function curProv(){
  return 'gem';
 }
 // প্রথম পছন্দ Gemini; সীমা ভরে গেলে বা ব্যর্থ হলে Groq; অপেক্ষা কম রেখে ভাগ করে দেয়
-async function llm(p,t,prio){
+// ===== v7.8 পরীক্ষামূলক স্তর (মাস্টার সুইচ বন্ধ থাকলে কিছুই বদলায় না) =====
+let x8={on:false,col:true,rt:true,k2:'',pg:3},x8Until=0;
+try{Object.assign(x8,JSON.parse(ls.get('x8')||'{}'))}catch(e){}
+const x8Save=()=>ls.set('x8',JSON.stringify(x8));
+const x8Easy=t=>hardScore(t,'')===0;
+const x8Route=()=>x8.on&&x8.rt&&gp==='gemini'&&!!sec2();
+async function x8Fetch(u,o){
+ const two=x8.on&&x8.k2&&x8.k2!==gk,first=two&&Date.now()<x8Until?x8.k2:gk;
+ let r=await fetch(u(first),o);
+ if(two&&r.status===429){x8Until=first===gk?Date.now()+3600000:0;r=await fetch(u(first===gk?x8.k2:gk),o)}
+ return r;
+}
+async function x8Paint(){
+ for(const b of document.querySelectorAll('.blk')){
+  const o=b.querySelector('.o');if(!o)continue;
+  let c='';
+  if(x8.on&&x8.col){
+   const t=o.textContent,h=hk(t);
+   if((await pget('mp:'+h))!=null)c='mp';
+   else{const au=await pget('au:'+h);if((au&&au.ai)||(await pget(pk(t)))!=null)c=(await pget('en8:'+h))||''}
+  }
+  if(c){if(b.dataset.x8!==c)b.dataset.x8=c}else if(b.dataset.x8)delete b.dataset.x8;
+ }
+}
+let x8T=null;const x8Later=()=>{clearTimeout(x8T);x8T=setTimeout(x8Paint,400)};
+setTimeout(()=>{
+ document.head.appendChild(Object.assign(document.createElement('style'),{textContent:'.blk[data-x8="gem"] .tr,.blk[data-x8="gem"] .ilr{border-left-color:#3b82f6!important}.blk[data-x8="gro"] .tr,.blk[data-x8="gro"] .ilr{border-left-color:#a855f7!important}.blk[data-x8="mp"] .tr,.blk[data-x8="mp"] .ilr{border-left-color:#22a05a!important}'}));
+ new MutationObserver(()=>{if(x8.on)x8Later()}).observe(document.body,{childList:true,subtree:true});x8Later();
+},0);
+async function x8Multi(){
+ if(!book||!paras.length){toast('আগে একটা বই খুলুন');return}
+ const n=Math.min(10,Math.max(1,x8.pg|0||3)),k0=key,p0=pos,all=[],idx=[],pages=[];
+ for(let p=p0;p<Math.min(total,p0+n);p++){
+  let ps=[];try{ps=await book.get(p)}catch(e){}
+  for(const t of ps){
+   const h=hk(t);all.push(t);
+   if((await pget('mp:'+h))!=null||(await pget('lk:'+h)))continue;
+   if(ls.get('gnai')!=='0'){const au=await pget('au:'+h);if(au&&au.ai)continue}
+   idx.push(all.length-1);if(!pages.includes(p))pages.push(p);
+  }
+ }
+ if(key!==k0||pos!==p0)return;
+ if(!idx.length){toast('এই পাতাগুলোতে পাঠানোর মতো কিছু নেই');return}
+ const keep=paras,pl=ls.get('gplain');let txt;
+ try{paras=all;ls.set('gplain','0');txt=chatPrompt(idx)}finally{paras=keep;ls.set('gplain',pl==null?'1':pl)}
+ gptJob={snap:all,idx,flat:chatFlat,pos:p0,key:k0,plain:false,multi:true,pages};
+ sheet.style.display='none';
+ const ok=await copyText(txt);lastPrompt=txt;openChat(txt,ls.get('gmode')||'web');if(!ok)showPromptBox(txt);gbar(true);
+ toast('📄 '+pages.length+' পাতার '+idx.length+'টি অনুচ্ছেদ কপি হয়েছে ('+Math.round(txt.length/1000)+' হাজার অক্ষর)',6000);
+}
+async function llm(p,t,prio,pref){
  prio=prio||0;
  const mainOk=aiKey()&&(forceNow||Date.now()>=qUntil),secOk=sec2()&&(forceNow||Date.now()>=qUntil2);
  if(!mainOk&&!secOk){const e=new Error('quota');e.status=429;throw e}
  let order=[];
  if(mainOk)order.push(gp==='gemini'?'gem':'main');
  if(secOk)order.push('gro');
+  if(pref==='gro'&&secOk)order=['gro',...order.filter(x=>x!=='gro')];
  const est=estTok(p),t0=Date.now(),maxWait=prio===0?20000:prio===1?120000:600000;
  if(prio===0)fgPend++;
  try{
@@ -1801,6 +1863,7 @@ async function llm(p,t,prio){
     usedFb=best==='gro';if(usedFb)fbUsed++;
     lastUsage=0;
     const r=best==='gro'?await oai2(p,t):await llm1(p,t);
+     if(r&&typeof r==='object')r.x8p=best;
     if(ent)lmFix(best,ent,lastUsage);
     return r;
    }catch(e){
@@ -1889,11 +1952,11 @@ function restoreAI(t,toks){
 }
 function restoreLoose(t,toks){return t.replace(/⟦\s*G(\d+)\s*⟧/g,(m,i)=>toks&&toks[+i]?toks[+i].txt:'')}
 const inPara=(en,para)=>{const p=para.toLowerCase(),e=String(en).toLowerCase().trim();if(!e)return false;if(p.includes(e))return true;const ws=(e.match(/[a-z][a-z'’-]*/g)||[]).filter(w=>!STOP.has(w));return ws.length>0&&ws.every(w=>p.includes(stemE(w)))};
-async function callBatch(list,orig,prio,drafts){
+async function callBatch(list,orig,prio,drafts,pref){
  orig=orig||list;
  let lastErr=null;
  for(let t=0;t<2;t++){
-  const res=await llm(gprompt(list,false,drafts),undefined,prio);
+  const res=await llm(gprompt(list,false,drafts),undefined,prio,pref);
   const arr=Array.isArray(res)?res:(res&&res.translations);
   const o=new Array(list.length).fill(null);
   if(Array.isArray(arr))arr.forEach((x,k)=>{
@@ -1912,7 +1975,7 @@ async function callBatch(list,orig,prio,drafts){
     glRe=null;if(key)kvSet('bc:'+key,bookCtx);
     if(glAuto2)mergeTerms(bookCtx.terms,'AI-র শেখা');
    }
-   return o;
+   o.x8p=res&&res.x8p;return o;
   }
   lastErr=new Error('উত্তরের ফরম্যাট ভাঙা (পাওয়া '+ok+'/'+list.length+')');
  }
@@ -1928,14 +1991,15 @@ async function gemTr(list,max,prio,drafts){
  max=max||3500;prio=prio||0;const REFON=!!(drafts&&REF);if(REFON)drafts=drafts.map((d,k)=>(d&&!cutCheck(list[k],d))?d:'');const isEq=t=>/^\s*[=＝]\s*$/.test(String(t));
  const out=new Array(list.length).fill(null),miss=[];
  for(let k=0;k<list.length;k++){const c=await pget(pk(list[k]));if(c!=null)out[k]=cleanTok(c,list[k]);else miss.push(k)}
+ const rt=x8Route(),ez=k=>rt&&x8Easy(list[k]);if(rt)miss.sort((a,b)=>ez(a)-ez(b));
  let i=0,shrink=Infinity;
  while(i<miss.length){
   const idx=[];let n=0;const cap=Math.min(shrink,curProv()==='gro'?Math.min(max,LM.gro.batch||1800):max);
-  while(i<miss.length&&(!idx.length||n+list[miss[i]].length<cap)){idx.push(miss[i]);n+=list[miss[i]].length;i++}
+  while(i<miss.length&&(!idx.length||(n+list[miss[i]].length<cap&&ez(miss[i])===ez(idx[0])))){idx.push(miss[i]);n+=list[miss[i]].length;i++}
   curChars=n;
   const pr=idx.map(k=>REFON?{t:list[k],toks:[]}:protect(list[k],'ai'));
   let raw;
-  try{raw=await callBatch(pr.map(x=>x.t),idx.map(k=>list[k]),prio,REFON?idx.map(k=>drafts[k]||''):undefined)}catch(e){if(e.big&&cap>700){shrink=Math.max(600,Math.floor(cap/2));i-=idx.length;continue}throw e}
+  try{raw=await callBatch(pr.map(x=>x.t),idx.map(k=>list[k]),prio,REFON?idx.map(k=>drafts[k]||''):undefined,ez(idx[0])?'gro':'')}catch(e){if(e.big&&cap>700){shrink=Math.max(600,Math.floor(cap/2));i-=idx.length;continue}throw e}
   const res=raw.map((t,j)=>t==null?null:(REFON&&isEq(t)?(drafts[idx[j]]||null):restoreAI(t,pr[j].toks)));
   const lost=[];
   raw.forEach((t,j)=>{if(t!=null&&!(REFON&&isEq(t))&&(res[j]==null||!String(res[j]).trim()))lost.push(j)});
@@ -1943,7 +2007,7 @@ async function gemTr(list,max,prio,drafts){
    // চিহ্ন হারালে বাড়তি AI-কল নয় (কোটা বাঁচে): যা পাওয়া গেছে তা বসিয়ে নিই, শব্দকোষ শুধু সহায়ক
    lost.forEach(j=>{if((res[j]==null||!String(res[j]).trim())&&raw[j]!=null)res[j]=restoreLoose(normTok(raw[j]),pr[j].toks)});
   }
-  idx.forEach((k,j)=>{if(res[j]!=null){const v=cleanTok(res[j],list[k]);if(v&&v.trim()){out[k]=v;pset(pk(list[k]),v)}}});
+  idx.forEach((k,j)=>{if(res[j]!=null){const v=cleanTok(res[j],list[k]);if(v&&v.trim()){out[k]=v;pset(pk(list[k]),v);if(raw.x8p)pset('en8:'+hk(list[k]),raw.x8p==='gro'?'gro':raw.x8p==='gem'?'gem':'')}}});
  }
  const g=out.filter(x=>x!=null);if(g.length)gPrev=g.slice(-2).join('\n').slice(-700);
  return out;
@@ -2556,7 +2620,7 @@ function applyGpt(txt,auto){
   if(tt&&gptJob.snap[idx]!==undefined&&(force||(bn(tt)>0&&bn(tt)>=lat(tt)*0.3))){const hh2=hk(gptJob.snap[idx]);pset('mp:'+hh2,tt);pset('au:'+hh2,{h:esc(tt),ai:true,gv:gver,at:Date.now(),gpt:true});pset('vf:'+hh2,{t:Date.now()});saved.push(tt);ok++}
  });
  if(ok){
-  if(gptJob.key!=null&&gptJob.pos!=null)plDelete(gptJob.key,gptJob.pos);
+  if(gptJob.key!=null&&gptJob.pos!=null)(gptJob.pages||[gptJob.pos]).forEach(p=>plDelete(gptJob.key,p));
   termsT.split('\n').forEach(l=>{
    const m=l.replace(/^[\s*\-•\d.)]+/,'').split('=');
    if(m.length>=2){const en=m[0].replace(/[*`"]/g,'').trim(),b=m.slice(1).join('=').replace(/[*`"]/g,'').trim();
@@ -2568,7 +2632,7 @@ function applyGpt(txt,auto){
  }
  if(!ok){
   const raw=restoreLoose(body.trim(),gptJob.flat||[]);
-  if(raw.trim()&&gptJob.key&&ls.get('gnai')==='0'&&(force||(raw.length>=20&&bn(raw)>0&&bn(raw)>=lat(raw)*0.3))){
+  if(!gptJob.multi&&raw.trim()&&gptJob.key&&ls.get('gnai')==='0'&&(force||(raw.length>=20&&bn(raw)>0&&bn(raw)>=lat(raw)*0.3))){
    pset('pgmp:'+gptJob.key+':'+gptJob.pos,raw);
    const same=gptJob.key===key&&gptJob.pos===pos,nExp=gptJob.idx.length;
    gptJob=null;gbar(false);sheet.style.display='none';
@@ -3072,14 +3136,14 @@ function openRS(){
  <select class="gi" id="rpi"><option value="auto">মূল পাতার ছবি (PDF): যেখানে ছবি আছে শুধু সেখানে</option><option value="always">মূল পাতার ছবি (PDF): সব পাতায়</option><option value="off">মূল পাতার ছবি (PDF): বন্ধ</option></select>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rbi"> EPUB/MOBI-র ছবি লেখার মাঝে দেখান</label>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rai"> আগে থেকে AI-ও চালাও (কোটা লাগে, শুধু কঠিন অংশে)</label>
- <label style="display:block;margin:6px 0"><input type="checkbox" id="rad"> 🔁 অটো ডায়াল: AI দিয়ে অনুবাদ না হলে নিজে থেকে AI-তে পাঠাও</label><div id="rad2" style="font-size:12.5px;color:var(--mut);margin:-2px 0 8px 22px;line-height:1.6"></div><label style="display:block;margin:6px 0"><input type="checkbox" id="rgs"> 🔎 ফাঁক-পরীক্ষা: Google-এ পড়ে থাকা অংশ ধীরে ধীরে AI-তে পাঠাও</label><label style="display:block;margin:6px 0 6px 22px"><input type="checkbox" id="rgb"> ↩ আগের (পিছনের) পাতাও দেখো</label><div style="margin:2px 0 4px 22px;font-size:13px">দিনে সর্বোচ্চ <input type="number" id="rgc" min="0" max="999" style="width:70px"> বার <span style="color:var(--mut)">(০ = সীমাহীন; প্রতিবারে ≤৬ অংশ)</span></div><div id="rgn" style="font-size:12.5px;color:var(--mut);margin:0 0 8px 22px;line-height:1.6"></div>
+ <label style="display:block;margin:6px 0"><input type="checkbox" id="rad"> 🔁 অটো ডায়াল: AI দিয়ে অনুবাদ না হলে নিজে থেকে AI-তে পাঠাও</label><div id="rad2" style="font-size:12.5px;color:var(--mut);margin:-2px 0 8px 22px;line-height:1.6"></div><label style="display:block;margin:6px 0"><input type="checkbox" id="rgs"> 🔎 ফাঁক-পরীক্ষা: Google-এ পড়ে থাকা অংশ ধীরে ধীরে AI-তে পাঠাও</label><label style="display:block;margin:6px 0 6px 22px"><input type="checkbox" id="rgb"> ↩ আগের (পিছনের) পাতাও দেখো</label><div style="margin:2px 0 4px 22px;font-size:13px">দিনে সর্বোচ্চ <input type="number" id="rgc" min="0" max="999" style="width:70px"> বার <span style="color:var(--mut)">(০ = সীমাহীন; প্রতিবারে ≤৬ অংশ)</span></div><div id="rgn" style="font-size:12.5px;color:var(--mut);margin:0 0 8px 22px;line-height:1.6"></div><div style="border:1px dashed var(--mut);border-radius:8px;padding:8px;margin:10px 0"><label style="display:block"><input type="checkbox" id="x8on"> 🧪 পরীক্ষামূলক স্তর (৭.৮)</label><label style="display:block;margin:6px 0 0 22px"><input type="checkbox" id="x8col"> রঙের দাগ: Gemini নীল, Groq বেগুনি, ChatGPT সবুজ</label><label style="display:block;margin:6px 0 0 22px"><input type="checkbox" id="x8rt"> সহজ অংশ Groq-এ, বাকি Gemini-তে</label><input class="gi" type="password" id="x8k2" placeholder="দ্বিতীয় Gemini API কী (ঐচ্ছিক)"><div style="margin:6px 0">ChatGPT: এখান থেকে <input type="number" id="x8pg" min="1" max="10" style="width:60px"> পাতা <button id="x8go">📄 কপি করো</button></div></div>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="ril"> বাক্য-পাশাপাশি (মূল ও অনুবাদ বাক্য ধরে)</label>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rsw"> আঙুল টেনে (সোয়াইপ) পাতা বদল</label>
  <label style="display:block;margin:6px 0"><input type="checkbox" id="rwk"> পড়ার সময় স্ক্রিন বন্ধ হতে দেবে না</label>
  <button id="rfs">⛶ পুরো স্ক্রিন</button> <button id="rcl">বন্ধ করুন</button>`;
  $('#rth').value=RS.theme;$('#rfo').value=RS.font;$('#rlh').value=String(RS.lh);$('#rw').value=String(RS.w);$('#rah').value=String(RS.ahead);
  {const rb=$('#rbp');rb.innerHTML=presOpts();rb.value=ls.get('bpl')||'phil';rb.onchange=()=>applyPreset(rb.value)}
- $('#rpi').value=RS.pgimg||'auto';$('#rbi').checked=RS.bkimg!==false;$('#rai').checked=RS.aheadAI!==false;$('#rad').checked=RS.autoDial!==false;$('#rgs').checked=RS.gsOn!==false;$('#rgb').checked=!!RS.gsBack;$('#rgc').value=String(gsCap());{const c=gsCap(),n=gsDayN();$('#rgn').textContent='আজ '+n+' বার গেছে'+(c?' (সীমা '+c+')':'')+'। সীমা শেষ হলে বাকি কাজ কাল। পড়ার সময় আপনার নিজের পাতার অনুবাদের কোটা এতে কমে না, শুধু এই পরীক্ষার ভাগ সীমিত থাকে।'}{const n=book?ugCount().length:0;$('#rad2').textContent='পরের পাতা ও অফলাইন-মোডে Google-এ লক হয়ে থাকা (🔒) পাতা এক এক করে নিজে থেকে AI-তে যায়। কোটা শেষ হলে থামে, ফিরলে নিজে চালু হয়। 🅲/🅳 নিয়মে কাজ করে।'+(book?' এখন অপেক্ষায়: '+n+'টি পাতা।':'')}$('#ril').checked=ilOn;$('#rsw').checked=RS.swipe;$('#rwk').checked=RS.wake;
+ $('#rpi').value=RS.pgimg||'auto';$('#rbi').checked=RS.bkimg!==false;$('#rai').checked=RS.aheadAI!==false;$('#rad').checked=RS.autoDial!==false;['on','col','rt'].forEach(f=>{const e=$('#x8'+f);e.checked=!!x8[f];e.onchange=()=>{x8[f]=e.checked;x8Save();x8Paint()}});$('#x8k2').value=x8.k2;$('#x8k2').onchange=()=>{x8.k2=$('#x8k2').value.trim();x8Until=0;x8Save()};$('#x8pg').value=x8.pg;$('#x8pg').onchange=()=>{x8.pg=Math.min(10,Math.max(1,parseInt($('#x8pg').value,10)||3));x8Save()};$('#x8go').onclick=()=>{if(!x8.on){toast('আগে পরীক্ষামূলক স্তর চালু করুন');return}x8.pg=Math.min(10,Math.max(1,parseInt($('#x8pg').value,10)||3));x8Save();x8Multi()};$('#rgs').checked=RS.gsOn!==false;$('#rgb').checked=!!RS.gsBack;$('#rgc').value=String(gsCap());{const c=gsCap(),n=gsDayN();$('#rgn').textContent='আজ '+n+' বার গেছে'+(c?' (সীমা '+c+')':'')+'। সীমা শেষ হলে বাকি কাজ কাল। পড়ার সময় আপনার নিজের পাতার অনুবাদের কোটা এতে কমে না, শুধু এই পরীক্ষার ভাগ সীমিত থাকে।'}{const n=book?ugCount().length:0;$('#rad2').textContent='পরের পাতা ও অফলাইন-মোডে Google-এ লক হয়ে থাকা (🔒) পাতা এক এক করে নিজে থেকে AI-তে যায়। কোটা শেষ হলে থামে, ফিরলে নিজে চালু হয়। 🅲/🅳 নিয়মে কাজ করে।'+(book?' এখন অপেক্ষায়: '+n+'টি পাতা।':'')}$('#ril').checked=ilOn;$('#rsw').checked=RS.swipe;$('#rwk').checked=RS.wake;
  $('#rfm').onclick=()=>{fs=Math.max(14,fs-2);applyRS()};
  $('#rfp').onclick=()=>{fs=Math.min(36,fs+2);applyRS()};
  const up=()=>{RS.theme=$('#rth').value;RS.font=$('#rfo').value;RS.lh=+$('#rlh').value;RS.w=+$('#rw').value;RS.ahead=+$('#rah').value;RS.swipe=$('#rsw').checked;RS.wake=$('#rwk').checked;RS.aheadAI=$('#rai').checked;RS.autoDial=$('#rad').checked;RS.gsOn=$('#rgs').checked;RS.gsBack=$('#rgb').checked;{const v=parseInt($('#rgc').value,10);RS.gsCap=(isNaN(v)||v<0)?60:v}gsNext=0;adNext=0;const pi0=RS.pgimg,bi0=RS.bkimg;RS.pgimg=$('#rpi').value;RS.bkimg=$('#rbi').checked;saveRS();applyRS();aheadPump();if(book&&(pi0!==RS.pgimg||bi0!==RS.bkimg))addImages(pos)};
@@ -4430,7 +4494,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.7';
+const APPV='7.8';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
