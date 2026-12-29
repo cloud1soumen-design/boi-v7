@@ -376,7 +376,7 @@ async function addImages(p0){
 }
 async function openPdf(buf){
  pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([document.getElementById('pdfw').textContent],{type:'text/javascript'}));
- const d=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
+ const d=await pdfjsLib.getDocument({data:buf}).promise;
  const metaMap={},rrMap={},finMap={},fnMap={};let olP=null;
  const olFor=async i=>{if(!olP)olP=(async()=>{const m={};try{(await api.toc()).forEach(o=>{if(o.i!=null&&o.i>=0)(m[o.i]=m[o.i]||[]).push(o)})}catch(e){}return m})();return (await olP)[i]||[]};
  const api={n:d.numPages,async toc(){
@@ -971,7 +971,7 @@ function mobiCoverBlob(buf){
 }
 async function pdfCover(buf){
  if(!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([document.getElementById('pdfw').textContent],{type:'text/javascript'}));
- const d=await pdfjsLib.getDocument({data:buf,isEvalSupported:false}).promise;
+ const d=await pdfjsLib.getDocument({data:buf}).promise;
  try{
   const page=await d.getPage(1),v1=page.getViewport({scale:1}),vp=page.getViewport({scale:240/v1.width});
   const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
@@ -1286,9 +1286,7 @@ const hk=x=>{let a=5381,b=0;for(let i=0;i<x.length;i++){const c=x.charCodeAt(i);
 const idb=new Promise(res=>{try{const r=indexedDB.open('brd7',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 async function kvGet(k){const d=await idb;if(!d)return;return new Promise(r=>{try{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch(e){r()}})}
 async function kvDel(k){const d=await idb;if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').delete(k);if(k.startsWith('mp:')){const a='au:'+k.slice(3);try{pmem.delete(a)}catch(e){}d.transaction('kv','readwrite').objectStore('kv').delete(a)}}catch(e){}}
-let kvWarnAt=0;
-function kvWarn(){if(Date.now()-kvWarnAt<60000)return;kvWarnAt=Date.now();toast('⚠ ফোনে জমা রাখা যাচ্ছে না। জায়গা খালি করুন।',8000)}
-async function kvSet(k,v){const d=await idb;if(!d){kvWarn();return}try{const tx=d.transaction('kv','readwrite');tx.onabort=kvWarn;tx.objectStore('kv').put(v,k)}catch(e){kvWarn()}}
+async function kvSet(k,v){const d=await idb;if(!d)return;try{d.transaction('kv','readwrite').objectStore('kv').put(v,k)}catch(e){}}
 let netFail=0;
 const segMem=new Map();
 const WBL=[['পানি','জল'],['গোসল','স্নান'],['দাওয়াত','নিমন্ত্রণ'],['খালা','মাসি'],['ফুফু','পিসি'],['খালু','মেসো'],['ফুফা','পিসে']];
@@ -1321,18 +1319,9 @@ async function tr(t,sl,tl){
   sgs=j[0].map(x=>({bn:x[0]||'',en:x[1]||''}));
  }catch(e){
   try{
-    // MyMemory ছোট টুকরো নেয়: লেখা না কেটে ভাগ করে পাঠানো হয়
-    const qs=[];let rest=t;
-    while(rest.length>450){let c=rest.lastIndexOf('. ',450)+1;if(c<200)c=rest.lastIndexOf(' ',450);if(c<200)c=450;qs.push(rest.slice(0,c).trim());rest=rest.slice(c).trim()}
-    if(rest)qs.push(rest);
-    const got=[];
-    for(const q of qs){
-     const j=await gSlot(async()=>(await fetch('https://api.mymemory.translated.net/get?langpair='+(sl==='auto'?'en':sl)+'|'+tl+'&q='+encodeURIComponent(q))).json());
-     const x=j.responseData.translatedText;
-     if((j.responseStatus!==200&&j.responseStatus!=='200')||/MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT TWO DISTINCT/i.test(String(x||'')))throw new Error('MyMemory সীমা: '+String(x||'').slice(0,60));
-     got.push(x);
-    }
-    r=got.join(' ');
+   const j=await gSlot(async()=>(await fetch('https://api.mymemory.translated.net/get?langpair='+(sl==='auto'?'en':sl)+'|'+tl+'&q='+encodeURIComponent(t.slice(0,480)))).json());
+   r=j.responseData.translatedText;
+   if((j.responseStatus!==200&&j.responseStatus!=='200')||/MYMEMORY WARNING|QUERY LENGTH LIMIT|PLEASE SELECT TWO DISTINCT/i.test(String(r||'')))throw new Error('MyMemory সীমা: '+String(r||'').slice(0,60));
   }catch(e2){netFail++;throw e2}
  }
  if(tl==='bn'&&reg==='wb')r=wbFix(r);
@@ -1806,23 +1795,32 @@ setTimeout(()=>{
 async function x8Multi(){
  if(!book||!paras.length){toast('আগে একটা বই খুলুন');return}
  const n=Math.min(10,Math.max(1,x8.pg|0||3)),k0=key,p0=pos,all=[],idx=[],pages=[];
- for(let p=p0;p<Math.min(total,p0+n);p++){
-  let ps=[];try{ps=await book.get(p)}catch(e){}
-  for(const t of ps){
-   const h=hk(t);all.push(t);
-   if((await pget('mp:'+h))!=null||(await pget('lk:'+h)))continue;
-   if(ls.get('gnai')!=='0'){const au=await pget('au:'+h);if(au&&au.ai)continue}
-   idx.push(all.length-1);if(!pages.includes(p))pages.push(p);
+ sheet.style.display='flex';out.innerHTML='<div>⏳ পাতাগুলো গোছানো হচ্ছে…</div>';
+ try{
+  for(let p=p0;p<Math.min(total,p0+n);p++){
+   const ps=await book.get(p);
+   for(const t of ps){
+    all.push(t);const h=hk(t);
+    // "পুরো পাতা GPT"-র মতোই সব অনুচ্ছেদ; শুধু আগে ChatGPT-তে করা আর হাতে-লক বাদ
+    if(!String(t).trim()||(await pget('mp:'+h))!=null||(await pget('lk:'+h)))continue;
+    idx.push(all.length-1);if(!pages.includes(p))pages.push(p);
+   }
   }
- }
- if(key!==k0||pos!==p0)return;
- if(!idx.length){toast('এই পাতাগুলোতে পাঠানোর মতো কিছু নেই');return}
- const keep=paras,pl=ls.get('gplain');let txt;
- try{paras=all;ls.set('gplain','0');txt=chatPrompt(idx)}finally{paras=keep;ls.set('gplain',pl==null?'1':pl)}
- gptJob={snap:all,idx,flat:chatFlat,pos:p0,key:k0,plain:false,multi:true,pages};
- sheet.style.display='none';
- const ok=await copyText(txt);lastPrompt=txt;openChat(txt,ls.get('gmode')||'web');if(!ok)showPromptBox(txt);gbar(true);
- toast('📄 '+pages.length+' পাতার '+idx.length+'টি অনুচ্ছেদ কপি হয়েছে ('+Math.round(txt.length/1000)+' হাজার অক্ষর)',6000);
+  if(key!==k0)return;
+  if(!idx.length){out.innerHTML='<div>এই পাতাগুলো আগেই ChatGPT দিয়ে করা বা হাতে লক করা। পাঠানোর কিছু নেই।</div>';return}
+  const keep=paras,pl=ls.get('gplain');let txt;
+  try{paras=all;ls.set('gplain','0');txt=chatPrompt(idx)}finally{paras=keep;ls.set('gplain',pl==null?'1':pl)}
+  const job={snap:all,idx,flat:chatFlat,pos:p0,key:k0,plain:false,multi:true,pages};
+  // কপি ও খোলা আলাদা চাপে: নইলে দেরির পর Chrome কপি/নতুন ট্যাব আটকে দেয়
+  out.innerHTML='<div>'+pages.length+' পাতার '+idx.length+'টি অনুচ্ছেদ তৈরি ('+txt.length+' অক্ষর)।</div><div class="tg"><button class="p" id="x8cp">📋 কপি করে ChatGPT খুলুন</button></div>';
+  $('#x8cp').onclick=async()=>{
+   gptJob=job;lastPrompt=txt;
+   const ok=await copyText(txt);
+   if(!ok){showPromptBox(txt);gbar(true);return}
+   sheet.style.display='none';openChat(txt,ls.get('gmode')||'web');gbar(true);
+   toast('কপি হয়েছে। ChatGPT-তে পেস্ট করুন, উত্তর কপি করে ফিরে আসুন',6000);
+  };
+ }catch(e){out.innerHTML='<div>পাতা গোছানো গেল না: '+esc(String(e&&e.message||e))+'</div>'}
 }
 async function llm(p,t,prio,pref){
  prio=prio||0;
@@ -3407,8 +3405,25 @@ function ttsCaps(t){
   return ws.map(w=>/^[IVXLCDM]{2,}$/.test(w)?w:w.toLowerCase()).join(' ');
  });
 }
+// v7.9: প্রশ্ন সাধারণ সুরে (ডিফল্ট বন্ধ) ও উচ্চারণের সাজেশন
+let ttsQF=ls.get('ttsqf')==='1';
+function ttsSuggest(p){
+ const out=[],Z='\u200C',add=v=>{v=v.trim();if(v&&v!==p&&!out.includes(v))out.push(v)};
+ if(!/[\u0980-\u09FF]/.test(p))return out;
+ const sh=p.replace(/ষ্/g,'শ্'+Z),O=x=>x.replace(/(্\u200C?[ক-হ])(?![া-ৌ্\u09BC\u200C])/,'$1ো');
+ add(sh);add(O(sh));
+ add(p.replace(/্(?=[^যরলব\u200C])/g,'্'+Z));
+ if(/সৃ/.test(p)){add(p.replace(/সৃ/g,'স্রি'));add(sh.replace(/সৃ/g,'স্রি'))}
+ const a=p.match(/(?:[\u0995-\u09B9\u09DC-\u09DF\u09CE]\u09BC?(?:\u09CD[\u0995-\u09B9\u09DC-\u09DF]\u09BC?)*|[\u0985-\u0994])[\u09BE-\u09CC\u09D7]?[\u0981-\u0983]?\u09CD?/g)||[];
+ if(!/\s/.test(p)&&a.length>=4&&a.join('')===p)for(const k of [2]){if(a.length-k>=2){const l=a.slice(0,k).join(''),r=a.slice(k).join('');add(l+' '+r);add(O(l.replace(/ষ্/g,'শ্'+Z))+' '+r)}}
+ add(O(p));
+ add(p.replace(/স/g,'শ'));add(p.replace(/শ/g,'স'));add(p.replace(/ষ(?!্)/g,'শ'));
+ add(p.replace(/ঁ/g,''));add(p.replace(/ণ/g,'ন'));
+ if(/[ক-হ]$/.test(p))add(p+'্');
+ return out.slice(0,10);
+}
 function ttsClean(t){
- t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);t=ttsCaps(t);
+ t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);t=ttsCaps(t);if(ttsQF)t=t.replace(/([A-Za-z])[?？]+/g,'$1.').replace(/\s*[?？]+/g,'।');
  t=t.replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g,'').replace(/\[\d{1,3}\]/g,'');
  if(ttsBr)t=t.replace(/\s*[\(\[][^\)\]\u0980-\u09FF]*[A-Za-z][^\)\]\u0980-\u09FF]*[\)\]]/g,'');
  t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,' — ').replace(/\.{3}|…/g,'… ');
@@ -3946,13 +3961,17 @@ function ttsPron(sel,blk){
  const ex=ttsSubs().find(x=>x.bn===phrase);if(ex)guess=ex.en;
  const words=[...new Set(para.match(/[A-Za-z][A-Za-z'\u2019\-]*/g)||[])].slice(0,90);
  const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
- w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6"><b>🔊 এই অংশ যেভাবে পড়বে</b><br>বাংলা অংশ: <b id="pnb"></b></div><input id="pne" class="gi" placeholder="যা পড়বে: ইংরেজি, অথবা বাংলায় উচ্চারণ-মতো বানান (যেমন: ভ্রোম)"><div class="tg" style="margin:6px 0"><button id="pnm">🎤 মুখে বলুন</button></div><div id="pna" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px"></div><div style="font-size:12px;color:var(--mut);margin:4px 0">মূল লেখার ইংরেজি শব্দ থেকে ট্যাপ করে বাছতে পারেন:</div><div id="pnw" style="display:flex;flex-wrap:wrap;gap:4px;max-height:28vh;overflow:auto"></div><div class="tg" style="margin-top:8px"><button id="pnp">▶ শুনুন</button><button class="p" id="pns">সেভ</button>'+(ex?'<button id="pnd">🗑 তালিকা থেকে সরান</button>':'')+'<button id="pnx">বাতিল</button></div><div style="font-size:12px;color:var(--mut);margin-top:6px">সেভ করলে সব বইয়ের শোনার সময় এই বাংলা অংশের জায়গায় ইংরেজিটা পড়া হবে। লেখা যেমন আছে তেমনই থাকবে।</div></div>';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:560px"><div style="font-size:14px;line-height:1.6"><b>🔊 এই অংশ যেভাবে পড়বে</b><br>বাংলা অংশ: <b id="pnb"></b></div><input id="pne" class="gi" placeholder="যা পড়বে: ইংরেজি, অথবা বাংলায় উচ্চারণ-মতো বানান (যেমন: ভ্রোম)"><div class="tg" style="margin:6px 0"><button id="pnm">🎤 মুখে বলুন</button></div><div id="pna" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px"></div><div id="pnsg" style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px"></div><div style="font-size:12px;color:var(--mut);margin:4px 0">মূল লেখার ইংরেজি শব্দ থেকে ট্যাপ করে বাছতে পারেন:</div><div id="pnw" style="display:flex;flex-wrap:wrap;gap:4px;max-height:28vh;overflow:auto"></div><div class="tg" style="margin-top:8px"><button id="pnp">▶ শুনুন</button><button class="p" id="pns">সেভ</button>'+(ex?'<button id="pnd">🗑 তালিকা থেকে সরান</button>':'')+'<button id="pnx">বাতিল</button></div><div style="font-size:12px;color:var(--mut);margin-top:6px">সেভ করলে সব বইয়ের শোনার সময় এই বাংলা অংশের জায়গায় ইংরেজিটা পড়া হবে। লেখা যেমন আছে তেমনই থাকবে।</div></div>';
  document.body.append(w);
  w.querySelector('#pnb').textContent=phrase;w.querySelector('#pne').value=guess;
  const box=w.querySelector('#pnw');
  words.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.cssText='padding:3px 9px;font-size:13px';b.onclick=()=>{const i=w.querySelector('#pne');i.value=(i.value.trim()+' '+x).trim()};box.append(b)});
  w.querySelector('#pnp').onclick=()=>{const en=w.querySelector('#pne').value.trim();if(!en)return;try{speechSynthesis.cancel()}catch(e){}ttsSay([{t:en,en:/[A-Za-z]/.test(en)&&!!ttsEnV()}],0,()=>{},()=>true,{rate:ttsRate,pitch:ttsPitch})};
  w.querySelector('#pnx').onclick=()=>w.remove();
+  {const G=w.querySelector('#pnsg'),L=ttsSuggest(phrase);
+   if(G&&L.length){G.innerHTML='<div style="width:100%;font-size:12px;color:var(--mut)">সাজেশন: চাপলে শোনাবে, ঠিক লাগলে সেভ করুন</div>';
+    L.forEach(v=>{const q=document.createElement('button');q.textContent=v.replace(/\u200C/g,'');q.textContent=v;q.style.cssText='padding:5px 10px;font-size:15px';
+     q.onclick=()=>{w.querySelector('#pne').value=v;const b=w.querySelector('#pnp');if(b)b.click()};G.append(q)})}}
   w.querySelector('#pnm').onclick=()=>{
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!SR){toast('এই ব্রাউজারে মুখে বলে লেখা চলে না। Chrome-এ চেষ্টা করুন',4500);return}
@@ -4007,7 +4026,7 @@ function ttsSettings(){
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tse"> ইংরেজি শব্দ ইংরেজি কণ্ঠে পড়ুক'+(ttsEnV()?'':' (ফোনে ইংরেজি কণ্ঠ নেই)')+'</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsb"> বন্ধনীর ইংরেজি বাদ দিয়ে পড়ুক, যেমন "রিগপা (Rigpa)"</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsph"> 🗣 স্বাভাবিক উচ্চারণ নিয়ম (পরীক্ষামূলক)</label><div style="font-size:12px;color:var(--mut);margin:0 0 6px 22px">আত্মা → আত্তা, পদ্ম → পদ্দ, ভ্রম → ভ্রোম, ক্রম → ক্রোম, শ্রম → শ্রোম (পরিশ্রম, বিক্রম, অতিক্রমও)। শুধু পড়ার সময় বদলায়, পর্দার বানান একই থাকে। আপনার নিজের তালিকা এর আগে কাজ করে।</div><div class="tg"><button id="tsphd">▶ এই শব্দগুলো শুনুন</button></div>'
-  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsbg"> 🎧 পর্দা বন্ধ/ব্যাকগ্রাউন্ডেও চালু রাখার চেষ্টা (পরীক্ষামূলক)</label><div style="font-size:12px;color:var(--mut);margin:0 0 6px 22px">নিঃশব্দ অডিও আর নোটিফিকেশনের কন্ট্রোল চালু রাখে, যাতে ফোন পড়া না থামায়। সব ফোনে কাজ করবে কি না নিশ্চিত নয়; না চললে 🔐 পকেট মোড ব্যবহার করুন।</div>'
+  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsqf"> ❓ প্রশ্ন সাধারণ সুরে পড়ো</label><label style="display:block;margin:6px 0"><input type="checkbox" id="tsbg"> 🎧 পর্দা বন্ধ/ব্যাকগ্রাউন্ডেও চালু রাখার চেষ্টা (পরীক্ষামূলক)</label><div style="font-size:12px;color:var(--mut);margin:0 0 6px 22px">নিঃশব্দ অডিও আর নোটিফিকেশনের কন্ট্রোল চালু রাখে, যাতে ফোন পড়া না থামায়। সব ফোনে কাজ করবে কি না নিশ্চিত নয়; না চললে 🔐 পকেট মোড ব্যবহার করুন।</div>'
   +'<div class="tg"><button class="p" id="tst">▶ নমুনা শুনুন</button> <button id="tsres">ডিফল্টে ফিরুন</button></div>'
  +'<div style="margin-top:10px"><b>🔤 আমার উচ্চারণ-তালিকা</b><div style="font-size:12px;color:var(--mut)">বইয়ে শব্দ বা অংশ বেছে 🔊 উচ্চারণ চাপলে এখানে জমা হয়।</div><div id="tssl"></div></div>'
  +'<div style="font-size:13px;color:var(--mut);margin-top:6px;white-space:normal">কণ্ঠের মান ফোনের ওপর নির্ভর করে। "নেটওয়ার্ক" কণ্ঠ সাধারণত বেশি স্বাভাবিক।</div><div style="height:70px"></div>';
@@ -4026,6 +4045,7 @@ function ttsSettings(){
  $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
  $('#tsb').onchange=()=>{ttsBr=$('#tsb').checked;ls.set('ttsbr',ttsBr?'1':'0')};
  $('#tsph').checked=ttsPh;$('#tsph').onchange=()=>{ttsPh=$('#tsph').checked;ls.set('ttsph',ttsPh?'1':'0')};
+ $('#tsqf').checked=ttsQF;$('#tsqf').onchange=()=>{ttsQF=$('#tsqf').checked;ls.set('ttsqf',ttsQF?'1':'0')};
  $('#tsbg').checked=ttsBg;$('#tsbg').onchange=()=>{ttsBg=$('#tsbg').checked;ls.set('ttsbg',ttsBg?'1':'0');if(ttsBg&&ttsOn)bgOn();else bgOff()};
  $('#tsphd').onclick=()=>ttsSample('ভ্রম, ক্রম, শ্রম। আত্মা, পদ্ম, পরিশ্রম। এই ভ্রম থেকে মুক্তি, ক্রম অনুযায়ী পরিশ্রম, আর আত্মার উপলব্ধি।');
  ['m','emo','pause','para','qn','emph','breath','head','dlg'].forEach(k=>{const el=$('#pe_'+k);el.checked=!!TPcfg[k];el.onchange=()=>{TPcfg[k]=el.checked?1:0;ls.set('ttspe',JSON.stringify(TPcfg))}});
@@ -4494,7 +4514,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.8';
+const APPV='7.9';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
