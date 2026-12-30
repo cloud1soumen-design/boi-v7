@@ -85,7 +85,9 @@ sup.fn{color:var(--fn);font-weight:700;font-size:.72em;line-height:0;cursor:poin
 <div id="sheet"><div id="sh"><span>বন্ধ করতে ✕ চাপুন</span><button id="x">✕</button></div><div id="out"></div></div>
 <div id="bar">
  <button id="bAuto" class="p" disabled>⇄ অনুবাদ চালু</button>
- <button id="bTerm" disabled>🔤 শব্দ তালিকা</button>
+ <button id="bTerm" disabled style="display:none">🔤 শব্দ তালিকা</button>
+ <button id="b5p">📚 কয়েক পাতা GPT</button>
+ <button id="bLis">🔊 শোনা</button>
  <button id="bGl">🧠 সেটিং</button>
  <button id="bGpt" class="p">💬 ChatGPT</button>
  <button id="bPg">📄 পুরো পাতা GPT</button>
@@ -1764,9 +1766,12 @@ function curProv(){
 }
 // প্রথম পছন্দ Gemini; সীমা ভরে গেলে বা ব্যর্থ হলে Groq; অপেক্ষা কম রেখে ভাগ করে দেয়
 // ===== v7.8 পরীক্ষামূলক স্তর (মাস্টার সুইচ বন্ধ থাকলে কিছুই বদলায় না) =====
-let x8={on:false,col:true,rt:true,k2:'',pg:3},x8Until=0;
+let x8={on:false,col:true,rt:true,k2:'',pg:5},x8Until=0;
 try{Object.assign(x8,JSON.parse(ls.get('x8')||'{}'))}catch(e){}
-const x8Save=()=>ls.set('x8',JSON.stringify(x8));
+const x8Label=()=>{const b=$('#b5p');if(b)b.textContent='📚 '+x8.pg+' পাতা GPT'};
+const x8Save=()=>{ls.set('x8',JSON.stringify(x8));x8Label()};
+setTimeout(()=>{x8Label();$('#b5p').onclick=()=>x8Multi();$('#b5p').addEventListener('click',ttsHoldForGpt,true);
+ $('#bLis').onclick=()=>{if(ttsOn)ttsStop();else if(paras.length)ttsStart(0);else toast('আগে একটা বই খুলুন')}},0);
 const x8Easy=t=>hardScore(t,'')===0;
 const x8Route=()=>x8.on&&x8.rt&&gp==='gemini'&&!!sec2();
 async function x8Fetch(u,o){
@@ -3157,7 +3162,7 @@ function openRS(){
  ['rth','rfo','rlh','rw','rah','rsw','rwk','rai','rad','rgs','rgb','rgc','rpi','rbi'].forEach(i=>$('#'+i).onchange=up);
  $('#ril').onchange=()=>setIL($('#ril').checked);
  $('#rfs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){toast('পুরো স্ক্রিন চালু হয়নি')}};
- $('#rcl').onclick=()=>{sheet.style.display='none'};
+ $('#rcl').onclick=()=>{sheet.style.display='none'};rsTidy();
 }
 let tsx=0,tsy=0,tst=0;
 view.addEventListener('touchstart',e=>{const t=e.touches[0];tsx=t.clientX;tsy=t.clientY;tst=Date.now()},{passive:true});
@@ -3417,19 +3422,69 @@ function ttsCaps(t){
 // v7.9: প্রশ্ন সাধারণ সুরে (ডিফল্ট বন্ধ) ও উচ্চারণের সাজেশন
 let ttsQF=ls.get('ttsqf')==='1';
 function ttsSuggest(p){
- const out=[],Z='\u200C',add=v=>{v=v.trim();if(v&&v!==p&&!out.includes(v))out.push(v)};
+ const out=[],why={},Z='\u200C',add=(v,w)=>{v=v.trim();if(v&&v!==p&&!why[v]){why[v]=w;out.push(v)}};
  if(!/[\u0980-\u09FF]/.test(p))return out;
- const sh=p.replace(/ষ্/g,'শ্'+Z),O=x=>x.replace(/(্\u200C?[ক-হ])(?![া-ৌ্\u09BC\u200C])/,'$1ো');
- add(sh);add(O(sh));
- add(p.replace(/্(?=[^যরলব\u200C])/g,'্'+Z));
- if(/সৃ/.test(p)){add(p.replace(/সৃ/g,'স্রি'));add(sh.replace(/সৃ/g,'স্রি'))}
- const a=p.match(/(?:[\u0995-\u09B9\u09DC-\u09DF\u09CE]\u09BC?(?:\u09CD[\u0995-\u09B9\u09DC-\u09DF]\u09BC?)*|[\u0985-\u0994])[\u09BE-\u09CC\u09D7]?[\u0981-\u0983]?\u09CD?/g)||[];
- if(!/\s/.test(p)&&a.length>=4&&a.join('')===p)for(const k of [2]){if(a.length-k>=2){const l=a.slice(0,k).join(''),r=a.slice(k).join('');add(l+' '+r);add(O(l.replace(/ষ্/g,'শ্'+Z))+' '+r)}}
- add(O(p));
- add(p.replace(/স/g,'শ'));add(p.replace(/শ/g,'স'));add(p.replace(/ষ(?!্)/g,'শ'));
- add(p.replace(/ঁ/g,''));add(p.replace(/ণ/g,'ন'));
- if(/[ক-হ]$/.test(p))add(p+'্');
- return out.slice(0,10);
+ const C='[\\u0995-\\u09B9]',re=x=>new RegExp(x,'g'),sh=p.replace(/ষ্/g,'শ্'+Z),O=x=>x.replace(/(্\u200C?[ক-হ])(?![া-ৌ্\u09BC\u200C])/,'$1ো');
+ // বাংলা উচ্চারণের নিয়ম
+ add(p.replace(re('(?<=[\\u0980-\\u09FF])('+C+')্য'),'$1্'+Z+'$1ো'),'য-ফলা');
+ add(p.replace(re('(?<=[\\u0980-\\u09FF])(?![মব])('+C+')্ব'),'$1্'+Z+'$1ো'),'ব-ফলা');
+ add(p.replace(/(?<=[\u0980-\u09FF])([তদ])্ম/g,'$1্'+Z+'$1'),'ম-ফলা');
+ add(p.replace(/^ক্ষ/,'খ').replace(/ক্ষ/g,'ক্'+Z+'খ'),'ক্ষ');
+ add(p.replace(/^জ্ঞা?/,'গ্যাঁ').replace(/জ্ঞ/g,'গ্'+Z+'গ'),'জ্ঞ');
+ add(p.replace(/হ্য/g,'জ্'+Z+'ঝ'),'হ্য');
+ if(/^অ.[িু]/.test(p))add('ও'+p.slice(1),'শুরুর অ→ও');
+ add(sh,'ষ→শ');add(O(sh),'ষ→শ, ও-কার');
+ add(p.replace(/্(?=[^যরলব\u200C])/g,'্'+Z),'যুক্তাক্ষর ভেঙে');
+ if(/সৃ/.test(p)){add(p.replace(/সৃ/g,'স্রি'),'সৃ→স্রি');add(sh.replace(/সৃ/g,'স্রি'),'স্রি, ষ→শ')}
+ const k=p.match(/(?:[\u0995-\u09B9\u09DC-\u09DF\u09CE]\u09BC?(?:\u09CD[\u0995-\u09B9\u09DC-\u09DF]\u09BC?)*|[\u0985-\u0994])[\u09BE-\u09CC\u09D7]?[\u0981-\u0983]?\u09CD?/g)||[];
+ if(!/\s/.test(p)&&k.length>=4&&k.join('')===p)add(k.slice(0,2).join('')+' '+k.slice(2).join(''),'দু’ভাগে');
+ add(O(p),'ও-কার');
+ add(p.replace(/স/g,'শ'),'স→শ');add(p.replace(/স/g,'ছ'),'স→ছ (টান ছোট)');add(p.replace(/শ/g,'স'),'শ→স');
+ add(p.replace(/ঁ/g,''),'চন্দ্রবিন্দু বাদ');add(p.replace(/ণ/g,'ন'),'ণ→ন');
+ if(/[ক-হ]$/.test(p)){add(p+'ো','শেষে ও');add(p+'্','শেষে হসন্ত')}
+ // আগে যে ধরনের সাজেশন আপনি সেভ করেছেন, সেটা আগে আসবে
+ let g={};try{g=JSON.parse(ls.get('sgw')||'{}')}catch(e){}
+ ttsSuggest.why=why;
+ return out.sort((x,y)=>(g[why[y]]||0)-(g[why[x]]||0)).slice(0,10);
+}
+// v8.0: কবিতা/শ্লোক মাঝখানে আলাদা চেহারায়
+function vsIs(b){
+ const o=b.querySelector('.o');if(!o||b.classList.contains('hd'))return false;
+ const t=o.textContent,m=ls.get('vs:'+hk(t));if(m==='1')return true;if(m==='0')return false;
+ const L=t.split('\n').map(x=>x.trim()).filter(Boolean);
+ if(L.length>=2)return !b.classList.contains('li')&&t.length/L.length<75;
+ return b.classList.contains('bq')&&t.length<220&&!/^[\s—–-]/.test(t);
+}
+function vsPaint(){
+ for(const b of document.querySelectorAll('.blk')){
+  const on=vsIs(b);if(b.classList.contains('vs')!==on)b.classList.toggle('vs',on);
+  const tr=b.querySelector('.tr');if(!on||!tr)continue;
+  const w=document.createTreeWalker(tr,4);let n;
+  while((n=w.nextNode())){if(n.parentElement.closest('button'))continue;const v=n.data.replace(/([।॥;])[ \t]+(?=\S)/g,'$1\n');if(v!==n.data)n.data=v}
+ }
+}
+setTimeout(()=>{
+ document.head.appendChild(Object.assign(document.createElement('style'),{textContent:".blk.vs{margin:1.6em 0}.blk.vs .tr{text-align:center;white-space:pre-line;font-family:'Tiro Bangla','Noto Serif Bengali',serif;line-height:2;padding:12px 7%;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);border-radius:10px;background:rgba(224,138,75,.09)}.blk.vs .tr::before{content:'❖';display:block;color:var(--ac);font-size:.7em}.blk.vs .o{text-align:center;white-space:pre-line}details.rg{border:1px solid var(--bd);border-radius:8px;padding:6px 8px;margin:8px 0}details.rg>summary{font-weight:700;padding:4px 0}"}));
+ let T=null;new MutationObserver(()=>{clearTimeout(T);T=setTimeout(vsPaint,200)}).observe(document.body,{childList:true,subtree:true});vsPaint();
+},0);
+const rsTop=id=>{let e=$('#'+id);while(e&&e.parentNode!==out)e=e.parentNode;return e};
+function rsBox(title,els){
+ els=[...new Set(els.filter(Boolean))];if(!els.length)return null;
+ const d=document.createElement('details');d.className='rg';const s=document.createElement('summary');s.textContent=title;d.append(s,...els);out.append(d);return d;
+}
+function rsTidy(){
+ const last=rsTop('rfs');
+ rsBox('🎨 চেহারা ও পাতা',['rfo','rlh','rw','rpi','rbi','ril'].map(rsTop));
+ rsBox('🤖 অনুবাদ ও কোটা (উন্নত)',['rbp','rai','rad2','rgb','rgc','rgn'].map(rsTop));
+ rsBox('🧪 পরীক্ষামূলক',[rsTop('x8on')]);
+ rsBox('⚙ অন্যান্য',['rsw','rwk'].map(rsTop));
+ if(last)out.append(last);const c=rsTop('rcl');if(c)out.append(c);
+}
+function ttsTidy(){
+ const q=rsTop('tsqf'),a=rsTop('tsph'),end=rsTop('tst');if(!a||!end)return;
+ const els=[];for(let e=a;e&&e!==end;e=e.nextSibling)if(e!==q)els.push(e);
+ if(q)out.insertBefore(q,a);
+ const d=rsBox('⚙ উন্নত: উচ্চারণ নিয়ম ও ব্যাকগ্রাউন্ড',els);if(d)out.insertBefore(d,end);
 }
 function ttsClean(t){
  t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);t=ttsCaps(t);if(ttsQF)t=t.replace(/([A-Za-z])[?？]+/g,'$1.').replace(/\s*[?？]+/g,'।');
@@ -3980,6 +4035,7 @@ function ttsPron(sel,blk){
   {const G=w.querySelector('#pnsg'),L=ttsSuggest(phrase);
    if(G&&L.length){G.innerHTML='<div style="width:100%;font-size:12px;color:var(--mut)">সাজেশন: চাপলে শোনাবে, ঠিক লাগলে সেভ করুন</div>';
     L.forEach(v=>{const q=document.createElement('button');q.textContent=v.replace(/\u200C/g,'');q.textContent=v;q.style.cssText='padding:5px 10px;font-size:15px';
+     const sm=document.createElement('small');sm.textContent=' · '+ttsSuggest.why[v];sm.style.cssText='opacity:.6;font-size:11px';q.append(sm);
      q.onclick=()=>{w.querySelector('#pne').value=v;const b=w.querySelector('#pnp');if(b)b.click()};G.append(q)})}}
   w.querySelector('#pnm').onclick=()=>{
    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -4003,7 +4059,7 @@ function ttsPron(sel,blk){
   };
  w.querySelector('#pns').onclick=()=>{
   const en=w.querySelector('#pne').value.trim();if(!en){toast('কীভাবে পড়বে লিখুন, বলুন বা শব্দ বাছুন');return}
-  const a=ttsSubs().filter(x=>x.bn!==phrase);a.unshift(/[A-Za-z]/.test(en)?{bn:phrase,en}:{bn:phrase,en,p:1});ttsSubSave(a);w.remove();toast('✅ সেভ হয়েছে। এখন থেকে "'+phrase+'" জায়গায় "'+en+'" পড়া হবে',4500);
+  const a=ttsSubs().filter(x=>x.bn!==phrase);{const w1=ttsSuggest.why&&ttsSuggest.why[en];if(w1){let g={};try{g=JSON.parse(ls.get('sgw')||'{}')}catch(e){}g[w1]=(g[w1]||0)+1;ls.set('sgw',JSON.stringify(g))}}a.unshift(/[A-Za-z]/.test(en)?{bn:phrase,en}:{bn:phrase,en,p:1});ttsSubSave(a);w.remove();toast('✅ সেভ হয়েছে। এখন থেকে "'+phrase+'" জায়গায় "'+en+'" পড়া হবে',4500);
  };
  if(ex)w.querySelector('#pnd').onclick=()=>{ttsSubSave(ttsSubs().filter(x=>x.bn!==phrase));w.remove();toast('তালিকা থেকে সরানো হয়েছে',3000)};
 }
@@ -4054,7 +4110,7 @@ function ttsSettings(){
  $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
  $('#tsb').onchange=()=>{ttsBr=$('#tsb').checked;ls.set('ttsbr',ttsBr?'1':'0')};
  $('#tsph').checked=ttsPh;$('#tsph').onchange=()=>{ttsPh=$('#tsph').checked;ls.set('ttsph',ttsPh?'1':'0')};
- $('#tsqf').checked=ttsQF;$('#tsqf').onchange=()=>{ttsQF=$('#tsqf').checked;ls.set('ttsqf',ttsQF?'1':'0')};
+ ttsTidy();$('#tsqf').checked=ttsQF;$('#tsqf').onchange=()=>{ttsQF=$('#tsqf').checked;ls.set('ttsqf',ttsQF?'1':'0')};
  $('#tsbg').checked=ttsBg;$('#tsbg').onchange=()=>{ttsBg=$('#tsbg').checked;ls.set('ttsbg',ttsBg?'1':'0');if(ttsBg&&ttsOn)bgOn();else bgOff()};
  $('#tsphd').onclick=()=>ttsSample('ভ্রম, ক্রম, শ্রম। আত্মা, পদ্ম, পরিশ্রম। এই ভ্রম থেকে মুক্তি, ক্রম অনুযায়ী পরিশ্রম, আর আত্মার উপলব্ধি।');
  ['m','emo','pause','para','qn','emph','breath','head','dlg'].forEach(k=>{const el=$('#pe_'+k);el.checked=!!TPcfg[k];el.onchange=()=>{TPcfg[k]=el.checked?1:0;ls.set('ttspe',JSON.stringify(TPcfg))}});
@@ -4223,7 +4279,8 @@ async function openPM(b){
  sheet.style.display='flex';
  out.innerHTML=`<b>অনুচ্ছেদ-মেনু</b> ${lk&&lk.t?'🔒 লক ':''}${vf?'✔ যাচাই ':''}
  <div style="font-size:12px;color:var(--mut);margin:4px 0">যন্ত্র-অনুবাদ মানুষের যাচাইয়ের বিকল্প নয়। গুরুত্বপূর্ণ জায়গায় মূল লেখা মিলিয়ে নিন।</div>
- <div class="tg"><button class="p" id="pai">🤖 শুধু এই অনুচ্ছেদ AI-তে পাঠান</button><button id="pgp">💬 শুধু এই অনুচ্ছেদ ChatGPT-তে পাঠান (আরও ভালো ব্যাখ্যার জন্য)</button><button id="pvf">${vf?'✔ যাচাই তুলে নিন':'✔ যাচাই করেছি'}</button><button id="plk">${lk&&lk.t?'🔓 লক খুলুন':'🔒 এই অনুবাদ লক করুন'}</button><button id="ped">✏️ নিজে সম্পাদনা</button><button id="pre">🔁 শুধু এই অনুচ্ছেদ আবার (সাধারণ নিয়মে — সহজ হলে Google-ই থাকে)</button><button id="pcm">⚖ তিন সংস্করণ তুলনা</button><button id="pgg">🌐 Google সংস্করণ লক করুন (সম্পূর্ণ)</button><button id="pvx" style="display:none">✅ যাচাইকারীর সংশোধিত অনুবাদ নিন</button><button id="pcp">📋 অনুবাদ কপি</button></div><div id="pbx" style="margin-top:8px"></div>`;
+ <div class="tg"><button id="pvs"></button><button class="p" id="pai">🤖 শুধু এই অনুচ্ছেদ AI-তে পাঠান</button><button id="pgp">💬 শুধু এই অনুচ্ছেদ ChatGPT-তে পাঠান (আরও ভালো ব্যাখ্যার জন্য)</button><button id="pvf">${vf?'✔ যাচাই তুলে নিন':'✔ যাচাই করেছি'}</button><button id="plk">${lk&&lk.t?'🔓 লক খুলুন':'🔒 এই অনুবাদ লক করুন'}</button><button id="ped">✏️ নিজে সম্পাদনা</button><button id="pre">🔁 শুধু এই অনুচ্ছেদ আবার (সাধারণ নিয়মে — সহজ হলে Google-ই থাকে)</button><button id="pcm">⚖ তিন সংস্করণ তুলনা</button><button id="pgg">🌐 Google সংস্করণ লক করুন (সম্পূর্ণ)</button><button id="pvx" style="display:none">✅ যাচাইকারীর সংশোধিত অনুবাদ নিন</button><button id="pcp">📋 অনুবাদ কপি</button></div><div id="pbx" style="margin-top:8px"></div>`;
+ $('#pvs').textContent=b.classList.contains('vs')?'↩ সাধারণ অনুচ্ছেদ করো':'📜 কবিতা/শ্লোক করো';$('#pvs').onclick=()=>{ls.set('vs:'+h,b.classList.contains('vs')?'0':'1');sheet.style.display='none';vsPaint()};
  $('#pvf').onclick=async()=>{pset('vf:'+h,vf?null:{t:Date.now()});await sleepMs(30);updChip(b);openPM(b)};
  $('#plk').onclick=async()=>{
   if(lk&&lk.t){pset('lk:'+h,null)}else{const t=curText(b);if(!t){toast('আগে অনুবাদ আসতে দিন');return}pset('lk:'+h,{t,mine:false});pset('vf:'+h,{t:Date.now()})}
@@ -4523,7 +4580,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.9.1';
+const APPV='8.0';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
