@@ -1771,7 +1771,7 @@ try{Object.assign(x8,JSON.parse(ls.get('x8')||'{}'))}catch(e){}
 const x8Label=()=>{const b=$('#b5p');if(b)b.textContent='📚 '+x8.pg+' পাতা GPT'};
 const x8Save=()=>{ls.set('x8',JSON.stringify(x8));x8Label()};
 setTimeout(()=>{x8Label();$('#b5p').onclick=()=>x8Multi();$('#b5p').addEventListener('click',ttsHoldForGpt,true);
- $('#bLis').onclick=()=>{if(ttsOn)ttsStop();else if(paras.length)ttsStart(0);else toast('আগে একটা বই খুলুন')}},0);
+ $('#bLis').onclick=()=>{if(ttsOn)ttsStop();else if(ttsHeld!=null)ttsResumeHold();else if(paras.length)ttsStart(0);else toast('আগে একটা বই খুলুন')}},0);
 const x8Easy=t=>hardScore(t,'')===0;
 const x8Route=()=>x8.on&&x8.rt&&gp==='gemini'&&!!sec2();
 async function x8Fetch(u,o){
@@ -1911,7 +1911,7 @@ function gprompt0(list,drafts){
  +(noEn
   ?'4. THE READER DOES NOT KNOW ENGLISH AT ALL, so never leave a bare English word. For every technical/subject term: use a good Bangla word when one exists with the exact meaning; otherwise write the term in Bangla script (transliteration), e.g. অর্ডার ব্লক, and on its FIRST occurrence in this input add the original English in brackets, e.g. তরলতা (liquidity), অর্ডার ব্লক (order block), এপিআই (API); where useful add a very short Bangla explanation once. Use the same Bangla form every time. Names of people/places/brands: Bangla script, English in brackets once.\n'
   :'4. Technical/subject terms: be consistent everywhere. (a) Keep in English letters any term whose Bangla would blur or change the meaning; on its first occurrence in this input add the Bangla meaning in brackets, e.g. liquidity (তরলতা), then use the English alone. (b) Use plain Bangla for ordinary words and terms with a standard exact Bangla equivalent. (c) Always keep acronyms, names, brands, code, formulas and numbers as they are.\n')
- +'5. If a paragraph is already Bangla, keep its wording and only fix English words/terms inside it by rule 4. Keep headings short and list formatting. If a source paragraph contains line breaks (new lines), keep exactly the same line breaks in the Bangla text: one source line becomes one Bangla line, with no merging.\n'
+ +'5. If a paragraph contains a verse, shloka or set-off quotation, wrap only that part between ⟪ and ⟫ inside the same string, each verse line on its own line. If a paragraph is already Bangla, keep its wording and only fix English words/terms inside it by rule 4. Keep headings short and list formatting. If a source paragraph contains line breaks (new lines), keep exactly the same line breaks in the Bangla text: one source line becomes one Bangla line, with no merging.\n'
  +(SIMPLEBN?SIMPLE_TXT+'\n':'')
 +(ls.get('gqual')==='1'?QUAL_TXT+'\n':'')
 +(strictNext?'STRICT MODE: a previous attempt omitted part of the text. Translate EVERY sentence, including analogies, examples and comparisons; do not summarise, compress or skip anything.\n':'')
@@ -2337,7 +2337,7 @@ function plainChatPrompt(idx,pr,TT){
  if(!/\{\{PARAGRAPHS\}\}/.test(tpl))o+='\n\n'+body;
  return o;
 }
-function chatPrompt(idx){let o=chatPrompt0(idx);if(SIMPLEBN&&!o.includes('SIMPLER NATURAL BANGLA MODE'))o=SIMPLE_TXT+'\n\n'+o;if(ls.get('gcb')==='1'&&ls.get('gplain')!=='0')o+='\n\nPut your whole reply inside ONE single code block, so it can be copied with one tap.';if(idx.some(k=>String(paras[k]||'').indexOf('\n')>=0))o='NOTE: some source paragraphs are verse, lists or lines of a poem: several lines inside ONE paragraph (single line breaks, no blank line). Keep each such paragraph as ONE paragraph with exactly the same number of lines: one source line becomes one Bangla line, no merging, and no blank line between them.\n\n'+o;if(ls.get('gqual')==='1'&&!o.includes('QUALITY MODE'))o=QUAL_TXT+'\n\n'+o;return o}
+function chatPrompt(idx){let o=chatPrompt0(idx)+VS_RULE;if(SIMPLEBN&&!o.includes('SIMPLER NATURAL BANGLA MODE'))o=SIMPLE_TXT+'\n\n'+o;if(ls.get('gcb')==='1'&&ls.get('gplain')!=='0')o+='\n\nPut your whole reply inside ONE single code block, so it can be copied with one tap.';if(idx.some(k=>String(paras[k]||'').indexOf('\n')>=0))o='NOTE: some source paragraphs are verse, lists or lines of a poem: several lines inside ONE paragraph (single line breaks, no blank line). Keep each such paragraph as ONE paragraph with exactly the same number of lines: one source line becomes one Bangla line, no merging, and no blank line between them.\n\n'+o;if(ls.get('gqual')==='1'&&!o.includes('QUALITY MODE'))o=QUAL_TXT+'\n\n'+o;return o}
 function chatPrompt0(idx){
  // ChatGPT-র জন্য সংকেত (⟦G0⟧) নয়: সাধারণ মূল লেখা + শব্দকোষের শব্দের আলাদা তালিকা
  const pr=idx.map(k=>({t:paras[k],toks:[]}));
@@ -2689,7 +2689,7 @@ document.addEventListener('selectionchange',()=>{
  clearTimeout(selT);
  if(t.length>1&&t.length<=1500&&sl.anchorNode&&view.contains(sl.anchorNode)){
   selTxt=t;selAt=Date.now();const n=sl.anchorNode.nodeType===1?sl.anchorNode:sl.anchorNode.parentElement;selBlk=n?n.closest('.blk'):null;selWhere=n&&n.closest('.o')?'o':(n&&n.closest('.il')?'il':'tr');
-  selbPos();$('#selb').style.display='flex';
+  selbPos();$('#selb').style.display='flex';ttsPauseHold(true);
  }else selT=setTimeout(()=>{if(!(getSelection().toString()||'').trim())$('#selb').style.display='none'},1500);
 });
 function askPrompt(sel,para){
@@ -3455,7 +3455,34 @@ function vsIs(b){
  if(L.length>=2)return !b.classList.contains('li')&&t.length/L.length<75;
  return b.classList.contains('bq')&&t.length<220&&!/^[\s—–-]/.test(t);
 }
+// v8.1: অনুচ্ছেদের ভেতরের শ্লোক/উদ্ধৃতি আলাদা বক্সে
+function vsSeg(tr){
+ const all=tr.textContent;
+ if(tr.querySelector('.vsq')||!(all.includes('⟪')||/\n[ \t]*\n/.test(all)))return;
+ const isBtn=n=>n.nodeType===1&&(n.tagName==='BUTTON'||n.querySelector('button'));
+ const segs=[[]],tail=[];
+ for(const n of [...tr.childNodes]){
+  if(isBtn(n)){tail.push(n);continue}
+  if(n.nodeType!==3){segs[segs.length-1].push(n);continue}
+  n.data.replace(/[ \t]*⟪\s*/g,'\n\n⟪').replace(/\s*⟫[ \t]*/g,'⟫\n\n').split(/\n[ \t]*\n\s*/).forEach((t,i)=>{if(i)segs.push([]);if(t)segs[segs.length-1].push(document.createTextNode(t))});
+ }
+ const txt=g=>g.map(n=>n.textContent).join('').trim();
+ const list=segs.filter(g=>txt(g));
+ const isQ=t=>t.startsWith('⟪')||(list.length>1&&t.length<700&&/^[“"‘«]/.test(t)&&/[”"’»][।.,;:]?[\s\d¹²³⁰-⁹]*$/.test(t));
+ const frag=document.createDocumentFragment();let prevBox=false;
+ list.forEach((g,i)=>{
+  const q=isQ(txt(g));
+  if(i&&!q&&!prevBox)frag.append('\n\n');
+  if(!q){frag.append(...g);prevBox=false;return}
+  const d=document.createElement('div');d.className='vsq';
+  g.forEach(n=>{if(n.nodeType===3)n.data=n.data.replace(/[⟪⟫]/g,'').replace(/([।॥;])[ \t]+(?=\S)/g,'$1\n')});
+  d.append(...g);frag.append(d);prevBox=true;
+ });
+ tr.textContent='';tr.append(frag,...tail);
+}
+const VS_RULE='\n\nVERSE RULE: if a paragraph contains a verse, shloka, song or set-off quotation, wrap only that part between ⟪ and ⟫, with every verse line on its own line. Keep it inside the same paragraph, with no blank line and no new number.';
 function vsPaint(){
+ for(const b of document.querySelectorAll('.blk .tr'))vsSeg(b);
  for(const b of document.querySelectorAll('.blk')){
   const on=vsIs(b);if(b.classList.contains('vs')!==on)b.classList.toggle('vs',on);
   const tr=b.querySelector('.tr');if(!on||!tr)continue;
@@ -3464,7 +3491,7 @@ function vsPaint(){
  }
 }
 setTimeout(()=>{
- document.head.appendChild(Object.assign(document.createElement('style'),{textContent:".blk.vs{margin:1.6em 0}.blk.vs .tr{text-align:center;white-space:pre-line;font-family:'Tiro Bangla','Noto Serif Bengali',serif;line-height:2;padding:12px 7%;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);border-radius:10px;background:rgba(224,138,75,.09)}.blk.vs .tr::before{content:'❖';display:block;color:var(--ac);font-size:.7em}.blk.vs .o{text-align:center;white-space:pre-line}details.rg{border:1px solid var(--bd);border-radius:8px;padding:6px 8px;margin:8px 0}details.rg>summary{font-weight:700;padding:4px 0}"}));
+ document.head.appendChild(Object.assign(document.createElement('style'),{textContent:".blk.vs{margin:1.6em 0}.blk.vs .tr{text-align:center;white-space:pre-line;font-family:'Tiro Bangla','Noto Serif Bengali',serif;line-height:2;padding:12px 7%;border-top:1px solid var(--ac);border-bottom:1px solid var(--ac);border-radius:10px;background:rgba(224,138,75,.09)}.blk.vs .tr::before{content:'❖';display:block;color:var(--ac);font-size:.7em}.blk .tr .vsq{display:block;text-align:center;white-space:pre-line;font-family:'Tiro Bangla','Noto Serif Bengali',serif;line-height:2;margin:14px 0;padding:12px 5%;border:1px solid var(--ac);border-radius:10px;background:rgba(224,138,75,.09)}.blk.vs .tr .vsq{border:0;background:none;margin:0;padding:0}.blk.vs .o{text-align:center;white-space:pre-line}details.rg{border:1px solid var(--bd);border-radius:8px;padding:6px 8px;margin:8px 0}details.rg>summary{font-weight:700;padding:4px 0}"}));
  let T=null;new MutationObserver(()=>{clearTimeout(T);T=setTimeout(vsPaint,200)}).observe(document.body,{childList:true,subtree:true});vsPaint();
 },0);
 const rsTop=id=>{let e=$('#'+id);while(e&&e.parentNode!==out)e=e.parentNode;return e};
@@ -3487,7 +3514,7 @@ function ttsTidy(){
  const d=rsBox('⚙ উন্নত: উচ্চারণ নিয়ম ও ব্যাকগ্রাউন্ড',els);if(d)out.insertBefore(d,end);
 }
 function ttsClean(t){
- t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);t=ttsCaps(t);if(ttsQF)t=t.replace(/([A-Za-z])[?？]+/g,'$1.').replace(/\s*[?？]+/g,'।');
+ t=ttsApplySubs(String(t||''));if(ttsPh)t=ttsPhon(t);t=ttsCaps(t).replace(/[⟪⟫]/g,'');if(ttsQF)t=t.replace(/([A-Za-z])[?？]+/g,'$1.').replace(/\s*[?？]+/g,'।');
  t=t.replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g,'').replace(/\[\d{1,3}\]/g,'');
  if(ttsBr)t=t.replace(/\s*[\(\[][^\)\]\u0980-\u09FF]*[A-Za-z][^\)\]\u0980-\u09FF]*[\)\]]/g,'');
  t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,' — ').replace(/\.{3}|…/g,'… ');
@@ -3798,7 +3825,7 @@ function pkUnlock(){try{pkWl&&pkWl.release()}catch(e){}pkWl=null}
 function pkRender(){
  if(!pkEl)return;
  const eta=$('#ttseta');
- pkEl.querySelector('.pkst').textContent=ttsOn?(ttsPaused?'⏸ থেমে আছে':'🔊 পড়া চলছে'):'■ পড়া শেষ বা থেমেছে';
+ pkEl.querySelector('.pkst').textContent=ttsOn?(ttsPaused?'⏸ থেমে আছে':'🔊 পড়া চলছে'):(ttsPaused?'⏸ থেমে আছে':'■ পড়া শেষ বা থেমেছে');
  pkEl.querySelector('.pketa').textContent=ttsOn&&eta?eta.textContent:'';
  if(ttsOn){pkIdle=0;pkLock()}else{if(!pkIdle)pkIdle=Date.now();else if(Date.now()-pkIdle>30000)pkUnlock()}
 }
@@ -3861,10 +3888,10 @@ function ttsBar(show){
   document.body.append(b);
   $('#ttsp').onclick=()=>{
    if(!('speechSynthesis' in window))return;
-   if(!ttsOn&&ttsHeld!=null){const h=ttsHeld;ttsHeld=null;ttsOn=true;ttsI=h;ttsPaused=false;$('#ttsp').textContent='⏸';ttsNext();return}
-   if(ttsPaused){speechSynthesis.resume();ttsPaused=false;$('#ttsp').textContent='⏸'}else{speechSynthesis.pause();ttsPaused=true;$('#ttsp').textContent='▶'}
+   if(!ttsOn&&ttsHeld!=null){ttsResumeHold();return}
+   ttsPauseHold(false);
   };
-  $('#ttsn').onclick=()=>{ttsGen++;try{speechSynthesis.cancel()}catch(e){}ttsI++;ttsPaused=false;$('#ttsp').textContent='⏸';setTimeout(ttsNext,80)};
+  $('#ttsn').onclick=()=>{if(!ttsOn&&ttsHeld!=null){ttsHeld++;if(ttsHold){ttsHold.i++;ttsHold.k=0;ttsHold.find=''}ttsResumeHold();return}ttsGen++;try{speechSynthesis.cancel()}catch(e){}ttsI++;ttsPaused=false;$('#ttsp').textContent='⏸';setTimeout(ttsNext,80)};
   $('#tts0').onclick=ttsStop;
   $('#ttsx').onclick=ttsSettings;
   $('#ttspk').onclick=pocketOn;
@@ -3880,7 +3907,7 @@ function ttsBar(show){
  view.style.paddingBottom=show?(b.offsetHeight+170)+'px':'';
 }
 function ttsStop(){
- bgOff();ttsOn=false;ttsPaused=false;ttsHeld=null;ttsGen++;ttsClearHL();
+ bgOff();ttsOn=false;ttsPaused=false;ttsHeld=null;ttsHold=null;ttsSeek=null;ttsGen++;ttsClearHL();
  try{speechSynthesis.cancel()}catch(e){}
  ttsBar(false);
  view.querySelectorAll('.blk.speak').forEach(x=>x.classList.remove('speak'));
@@ -3916,6 +3943,7 @@ function ttsNext(){
  const chunks=ttsChunks(t);let k=0,prevLen=0;
  tpAnnotate(chunks,tpCtx(b,hd,raw0));
  if(!chunks.length){ttsI++;ttsNext();return}
+ if(ttsSeek){const f=ttsSeek.find?ttsClean(ttsSeek.find):'',j=f?chunks.findIndex(c=>c.t.includes(f)):-1;k=j>=0?j:Math.max(0,Math.min(ttsSeek.k,chunks.length-1));ttsSeek=null}
  let ctx=null;
  try{
   const trEl=b.querySelector('.tr');
@@ -3929,7 +3957,7 @@ function ttsNext(){
  const say=()=>{
   if(!alive())return;
   if(k>=chunks.length){ttsClearHL();setTimeout(()=>{if(alive()){ttsI++;ttsNext()}},ttsGapMs('p',hd,prevLen)+tpParaExtra(blks,ttsI,hd,chunks[chunks.length-1]));return}
-  const c=chunks[k++],isLast=k>=chunks.length;prevLen=c.t.length;
+  ttsKNow=k;const c=chunks[k++],isLast=k>=chunks.length;prevLen=c.t.length;
   c.t=c.t.replace(/\u0001/g,'.');
   const full=c.t+(c.keep||''),st={};
   ttsHighlight(ctx,c);
@@ -3938,6 +3966,25 @@ function ttsNext(){
  say();
 }
 // ChatGPT-তে পাঠানোর সময় শোনা থামে; অনুবাদ পেস্ট হলে ঠিক সেই জায়গা থেকে আবার চলে
+// v8.2: পজ মানে সত্যিই থামা। ইঞ্জিনের pause() ফোনে ভরসার নয়, তাই থামিয়ে জায়গাটা মনে রাখা হয়
+let ttsHold=null,ttsSeek=null,ttsKNow=0;
+function ttsPauseHold(auto){
+ if(!ttsOn)return;
+ ttsHeld=ttsI;ttsHold={i:ttsI,k:ttsKNow,pos,auto,find:''};
+ ttsOn=false;ttsPaused=true;ttsGen++;
+ try{speechSynthesis.cancel()}catch(e){}
+ const b=$('#ttsp');if(b)b.textContent='▶';
+}
+function ttsResumeHold(){
+ if(ttsOn||ttsHeld==null)return;
+ const h=ttsHold&&ttsHold.i===ttsHeld?ttsHold:null,same=!h||h.pos===pos;
+ ttsI=same?ttsHeld:0;ttsSeek=h&&same?{k:h.k,find:h.find}:null;
+ ttsHeld=null;ttsHold=null;ttsOn=true;ttsPaused=false;
+ const b=$('#ttsp');if(b)b.textContent='⏸';
+ try{speechSynthesis.cancel()}catch(e){}
+ bgOn();const g=++ttsGen;setTimeout(()=>{if(ttsOn&&g===ttsGen)ttsNext()},90);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&ttsOn&&!ttsBg)ttsPauseHold(false)});
 function ttsHoldForGpt(){
  if(!ttsOn)return;
  ttsHeld=ttsI;ttsOn=false;ttsGen++;ttsClearHL();
@@ -3945,7 +3992,8 @@ function ttsHoldForGpt(){
  const b=$('#ttsp');if(b)b.textContent='▶';
  toast('শোনা থামানো হয়েছে। ChatGPT-র অনুবাদ পেস্ট হলে আবার চলবে (বা ▶ চাপুন)',5000);
 }
-function ttsAfterGpt(jk,jp,idxs){
+function ttsAfterGpt(...a){if(!ttsPaused)ttsAfterGpt0(...a)}
+function ttsAfterGpt0(jk,jp,idxs){
  if(ttsHeld==null)return;
  let from=ttsHeld;ttsHeld=null;
  if(jk===key&&jp===pos&&idxs&&idxs.length)from=Math.min(from,Math.min(...idxs));
@@ -4032,6 +4080,12 @@ function ttsPron(sel,blk){
  words.forEach(x=>{const b=document.createElement('button');b.textContent=x;b.style.cssText='padding:3px 9px;font-size:13px';b.onclick=()=>{const i=w.querySelector('#pne');i.value=(i.value.trim()+' '+x).trim()};box.append(b)});
  w.querySelector('#pnp').onclick=()=>{const en=w.querySelector('#pne').value.trim();if(!en)return;try{speechSynthesis.cancel()}catch(e){}ttsSay([{t:en,en:/[A-Za-z]/.test(en)&&!!ttsEnV()}],0,()=>{},()=>true,{rate:ttsRate,pitch:ttsPitch})};
  w.querySelector('#pnx').onclick=()=>w.remove();
+  ttsPauseHold(true);
+  if(ttsHold&&ttsHold.auto){
+   const i=blk?[...view.querySelectorAll('.blk')].indexOf(blk.closest('.blk')):-1;
+   if(i>=0){ttsHeld=i;ttsHold.i=i;ttsHold.k=0;ttsHold.find=phrase}
+   const rm=w.remove.bind(w);w.remove=()=>{rm();if(ttsHold&&ttsHold.auto)ttsResumeHold()};
+  }
   {const G=w.querySelector('#pnsg'),L=ttsSuggest(phrase);
    if(G&&L.length){G.innerHTML='<div style="width:100%;font-size:12px;color:var(--mut)">সাজেশন: চাপলে শোনাবে, ঠিক লাগলে সেভ করুন</div>';
     L.forEach(v=>{const q=document.createElement('button');q.textContent=v.replace(/\u200C/g,'');q.textContent=v;q.style.cssText='padding:5px 10px;font-size:15px';
@@ -4580,7 +4634,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='8.0';
+const APPV='8.2';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
