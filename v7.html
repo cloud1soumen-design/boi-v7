@@ -1980,7 +1980,15 @@ async function callBatch(list,orig,prio,drafts,pref){
  throw lastErr;
 }
 const pmem=new Map();
-async function pget(k){if(pmem.has(k))return pmem.get(k);const c=await kvGet(k);if(c!=null)pmem.set(k,c);return c}
+const x9c=x=>typeof x==='string'?x.replace(/\\\[\s*[0-9০-৯]+\s*\\\]\s*/g,''):x;
+async function pget(k){
+ let c=pmem.has(k)?pmem.get(k):await kvGet(k);
+ if(c!=null&&/^(mp|au|pl|lk):/.test(k)){
+  if(typeof c==='string')c=x9c(c);
+  else if(typeof c.h==='string')c.h=x9c(c.h);
+  else if(Array.isArray(c.h))c.h=c.h.map(x9c);
+ }
+ if(c!=null)pmem.set(k,c);return c}
 function pset(k,v){pmem.set(k,v);kvSet(k,v)}
 const pk=t=>'gp:'+hk(t+'|'+gver+'|'+gtp+reg+(noEn?1:0)+'|'+hk(cust));
 let REF=ls.get('ref')==='1';
@@ -2596,6 +2604,7 @@ function fxRender(){
  fxStatus();sheet.scrollTop=keep;
 }
 function applyGpt(txt,auto){
+ txt=String(txt).replace(/\\?\[(\s*[0-9০-৯]+\s*)\\?\]/g,'[$1]');
  txt=String(txt).replace(/^\s*```[a-zA-Z]*[ \t]*\n([\s\S]*?)\n?```\s*$/,'$1');
  const force=!auto;
  if(!gptJob){
@@ -4514,7 +4523,7 @@ function openExport(){
 }
 
 // ===== v3.2: ইনস্টল পরীক্ষা, ধাপে ধাপে আগাম অনুবাদ, সিঙ্ক =====
-const APPV='7.9';
+const APPV='7.9.1';
 let aheadTok=0,aheadDone={};
 function setAh(t){lastAhTxt=t||'';showMeter()}
 async function aheadPump(){
